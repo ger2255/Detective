@@ -20,6 +20,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 } } },
     { name: 'desktop-fullhd', use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } }, grep: /@layout/ },
+    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1366, height: 768 } } },
     { name: 'android-pixel7', use: { ...devices['Pixel 7'] }, grep: /@mobile|@layout/ },
     { name: 'iphone13-webkit', use: { ...devices['iPhone 13'] }, grep: /@mobile|@layout/ },
   ],
