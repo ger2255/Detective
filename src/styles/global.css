@@ -119,7 +119,7 @@ p {
 }
 .upper {
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
 }
 .row {
   display: flex;
@@ -233,10 +233,10 @@ p {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   color: var(--cyan);
   margin-bottom: 12px;
 }
@@ -350,16 +350,16 @@ p {
   display: flex;
   flex-direction: column;
   line-height: 1.05;
-  text-align: left;
+  text-align: start;
   min-width: 0;
 }
 .brand-text b {
   font-size: 0.95rem;
 }
 .brand-text small {
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   color: var(--cyan);
-  letter-spacing: 0.22em;
+  letter-spacing: 0.04em;
 }
 .page {
   width: 100%;
@@ -380,9 +380,9 @@ p {
   margin: 0;
 }
 .kicker {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--cyan);
 }
@@ -427,7 +427,7 @@ p {
 .title-main {
   font-size: clamp(2.1rem, 8vw, 3.6rem);
   font-weight: 900;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;
   margin: 0;
   background: linear-gradient(180deg, #ffffff, #8fdcff);
   -webkit-background-clip: text;
@@ -438,10 +438,10 @@ p {
 .title-sub {
   font-size: clamp(0.85rem, 3vw, 1.15rem);
   font-weight: 700;
-  letter-spacing: 0.42em;
+  letter-spacing: 0.08em;
   color: var(--cyan);
   margin: 6px 0 14px;
-  padding-left: 0.42em;
+  padding-inline-start: 0.08em;
 }
 .title-tag {
   color: var(--text-2);
@@ -454,8 +454,8 @@ p {
 }
 .title-menu .btn {
   min-height: 52px;
-  font-size: 0.95rem;
-  letter-spacing: 0.12em;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .title-foot {
@@ -529,7 +529,7 @@ p {
   font-size: 0.75rem;
   color: var(--text-3);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
 }
 .nav-tiles {
   display: grid;
@@ -547,7 +547,7 @@ p {
   border: 1px solid var(--line);
   background: var(--bg-1);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition:
     border-color 0.15s,
     background 0.15s;
@@ -608,7 +608,7 @@ p {
 }
 .mission-cover .case-no {
   position: absolute;
-  left: 12px;
+  inset-inline-start: 12px;
   bottom: 10px;
   z-index: 1;
 }
@@ -734,7 +734,7 @@ p {
   border: 1px solid var(--line);
   background: var(--bg-1);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   min-height: var(--tap);
 }
 .task-list-item:hover {
@@ -762,7 +762,7 @@ p {
   border: 1px solid var(--line);
   background: var(--bg-1);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   width: 100%;
   min-height: 52px;
   min-width: 0;
@@ -866,7 +866,7 @@ p {
 }
 .meta-table th,
 .meta-table td {
-  text-align: left;
+  text-align: start;
   padding: 7px 8px;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
@@ -1044,7 +1044,7 @@ p {
   border: 1px solid var(--line);
   background: var(--bg-1);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   width: 100%;
   transition:
     border-color 0.12s,
@@ -1132,12 +1132,13 @@ p {
 .select {
   width: 100%;
   min-height: var(--tap);
-  padding: 0 34px 0 12px;
+  padding-block: 0;
+  padding-inline: 12px 34px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line-2);
   background: var(--bg-1)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232ad4ff' stroke-width='2' fill='none'/%3E%3C/svg%3E")
-    no-repeat right 12px center;
+    no-repeat left 12px center;
   appearance: none;
   -webkit-appearance: none;
   color: var(--text);
@@ -1287,7 +1288,7 @@ p {
 }
 .map-controls {
   position: absolute;
-  right: 10px;
+  inset-inline-end: 10px;
   top: 10px;
   display: flex;
   flex-direction: column;
@@ -1301,9 +1302,9 @@ p {
 }
 .map-readout {
   position: absolute;
-  left: 10px;
+  inset-inline-start: 10px;
   bottom: 10px;
-  right: 64px;
+  inset-inline-end: 64px;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -1382,8 +1383,8 @@ p {
   display: grid;
   place-items: center;
   font-weight: 900;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.02em;
+  font-size: 0.95rem;
   text-align: center;
   flex: none;
 }
@@ -1493,7 +1494,7 @@ p {
 .toasts {
   position: fixed;
   z-index: 80;
-  right: 16px;
+  inset-inline-end: 16px;
   bottom: 16px;
   display: flex;
   flex-direction: column;
@@ -1564,7 +1565,7 @@ p {
 }
 .howto ul {
   margin: 0;
-  padding-left: 1.2em;
+  padding-inline-start: 1.2em;
 }
 .howto li {
   margin-bottom: 4px;
@@ -1593,7 +1594,7 @@ p {
   content: '';
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -1605,7 +1606,7 @@ p {
   border-color: var(--cyan);
 }
 .toggle[aria-checked='true']::after {
-  transform: translateX(22px);
+  transform: translateX(-22px);
   background: var(--cyan);
 }
 .leader {
@@ -1804,4 +1805,13 @@ html[data-motion='reduced'] *::after {
 .medal {
   white-space: pre-line;
   line-height: 1.15;
+}
+
+/* Right-to-left (Hebrew) support: lines that may begin with Latin text, numbers or timestamps
+   take their direction from their own first strong character, so "2024-11-15 06:12 JST" stays in order. */
+.tl-text small,
+.log-row span,
+.option .small {
+  unicode-bidi: plaintext;
+  text-align: right;
 }

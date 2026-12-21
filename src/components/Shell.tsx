@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, Home, Settings as SettingsIcon, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Home, Settings as SettingsIcon, Volume2, VolumeX } from 'lucide-react';
 import { useGame } from '../game/GameContext';
 import { Logo } from './ui';
 import { rankFor } from '../scoring/rank';
@@ -11,37 +11,37 @@ export function Shell({ title, kicker, children, actions, back = true }: { title
     <div className="app">
       <header className="topbar">
         {back && (
-          <button className="btn ghost icon-btn" onClick={goBack} aria-label="Back">
-            <ArrowLeft size={20} />
+          <button className="btn ghost icon-btn" onClick={goBack} aria-label="חזרה">
+            <ArrowRight size={20} />
           </button>
         )}
-        <button className="brand" onClick={() => go(save.player ? 'dashboard' : 'title')} aria-label="Home">
+        <button className="brand" onClick={() => go(save.player ? 'dashboard' : 'title')} aria-label="מסך הבית">
           <Logo />
           <span className="brand-text">
-            <b>DIGITAL DETECTIVE</b>
-            <small>GLOBAL INVESTIGATION</small>
+            <b>בלש דיגיטלי</b>
+            <small>חקירה גלובלית</small>
           </span>
         </button>
         <span className="spacer" />
         {save.player && (
-          <span className="badge cyan hide-mobile" title="Detective rank">
+          <span className="badge cyan hide-mobile" title="דרגת בלש">
             {rank.title}
           </span>
         )}
         <button
           className="btn ghost icon-btn"
           onClick={() => updateSettings({ sound: !save.settings.sound })}
-          aria-label={save.settings.sound ? 'Mute sound' : 'Turn sound on'}
-          title={save.settings.sound ? 'Sound on' : 'Sound off'}
+          aria-label={save.settings.sound ? 'השתקת הצליל' : 'הפעלת הצליל'}
+          title={save.settings.sound ? 'הצליל פועל' : 'הצליל כבוי'}
         >
           {save.settings.sound ? <Volume2 size={20} /> : <VolumeX size={20} />}
         </button>
         {save.player && (
-          <button className="btn ghost icon-btn" onClick={() => go('dashboard')} aria-label="Dashboard">
+          <button className="btn ghost icon-btn" onClick={() => go('dashboard')} aria-label="לוח הבקרה">
             <Home size={20} />
           </button>
         )}
-        <button className="btn ghost icon-btn" onClick={() => go('settings')} aria-label="Settings">
+        <button className="btn ghost icon-btn" onClick={() => go('settings')} aria-label="הגדרות">
           <SettingsIcon size={20} />
         </button>
       </header>

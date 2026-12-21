@@ -9,6 +9,7 @@ import { ACHIEVEMENTS } from '../scoring/achievements';
 import { Tutorial } from './NewGame';
 import { artUrl } from '../evidence/art';
 import { formatDuration } from '../utils/geo-math';
+import { DIFFICULTY_LABEL } from '../i18n';
 
 export function Dashboard() {
   const { save, go, openCase, beginCase, finishTutorial } = useGame();
@@ -37,7 +38,7 @@ export function Dashboard() {
         {/* Profile */}
         <section className="panel span-5">
           <div className="panel-title">
-            <User size={16} /> Investigator profile
+            <User size={16} /> פרופיל החוקר
           </div>
           <div className="profile">
             <div className="avatar">{player.name.slice(0, 1).toUpperCase()}</div>
@@ -45,7 +46,7 @@ export function Dashboard() {
               <h2 style={{ margin: 0, overflowWrap: 'anywhere' }}>{player.name}</h2>
               <div className="row" style={{ gap: 6, marginTop: 4 }}>
                 <span className={`badge ${rank.id === 'trainee' ? 'cyan' : rank.id}`}>{rank.title}</span>
-                <span className="badge mono">{totalScore(save)} pts</span>
+                <span className="badge mono">{totalScore(save)} נק׳</span>
               </div>
             </div>
           </div>
@@ -55,25 +56,25 @@ export function Dashboard() {
         {/* Progress */}
         <section className="panel span-7">
           <div className="panel-title">
-            <Briefcase size={16} /> Investigation progress
+            <Briefcase size={16} /> התקדמות החקירות
             <span className="spacer" />
             <span className="mono small muted">
-              {done} / {SCENARIOS.length} cases
+              {done} / {SCENARIOS.length} תיקים
             </span>
           </div>
-          <Progress value={(done / SCENARIOS.length) * 100} label="Cases completed" />
+          <Progress value={(done / SCENARIOS.length) * 100} label="תיקים שהושלמו" />
           <div className="row" style={{ marginTop: 14 }}>
             {current ? (
               <button className="btn primary" onClick={() => beginCase(current.id)}>
-                <Play size={16} /> Continue: {current.title}
+                <Play size={16} /> המשך: {current.title}
               </button>
             ) : (
               <button className="btn primary" onClick={() => go('missions')}>
-                <FolderOpen size={16} /> Choose a mission
+                <FolderOpen size={16} /> בחירת משימה
               </button>
             )}
             <button className="btn" onClick={() => go('explorer')}>
-              <Compass size={16} /> World Explorer
+              <Compass size={16} /> סיור עולמי
             </button>
           </div>
         </section>
@@ -81,10 +82,10 @@ export function Dashboard() {
         {/* Missions */}
         <section className="panel span-8">
           <div className="panel-title">
-            <FolderOpen size={16} /> Available missions
+            <FolderOpen size={16} /> משימות זמינות
             <span className="spacer" />
             <button className="btn small ghost" onClick={() => go('missions')}>
-              View all
+              הצגת הכול
             </button>
           </div>
           <div className="ev-list">
@@ -101,11 +102,11 @@ export function Dashboard() {
                       {s.caseNumber} · {s.title}
                     </b>
                     <small>
-                      {s.location} · {s.difficulty}
+                      {s.location} · {DIFFICULTY_LABEL[s.difficulty]}
                     </small>
                   </span>
                   <span className="ev-flags">
-                    {r ? <GradeBadge grade={r.bestGrade} /> : inProgress ? <span className="badge amber">In progress</span> : <span className="badge cyan">New</span>}
+                    {r ? <GradeBadge grade={r.bestGrade} /> : inProgress ? <span className="badge amber">בתהליך</span> : <span className="badge cyan">חדש</span>}
                   </span>
                 </button>
               );
@@ -116,40 +117,40 @@ export function Dashboard() {
         {/* Navigation */}
         <section className="panel span-4">
           <div className="panel-title">
-            <Compass size={16} /> Bureau
+            <Compass size={16} /> הלשכה
           </div>
           <div className="nav-tiles">
             <button className="tile" onClick={() => go('missions')}>
               <Briefcase size={22} />
-              <b>Missions</b>
-              <small>Five cases</small>
+              <b>משימות</b>
+              <small>חמישה תיקים</small>
             </button>
             <button className="tile" onClick={() => go('explorer')}>
               <Compass size={22} />
-              <b>World Explorer</b>
-              <small>Six continents</small>
+              <b>סיור עולמי</b>
+              <small>שש יבשות</small>
             </button>
             <button className="tile" onClick={() => go('achievements')}>
               <Trophy size={22} />
-              <b>Achievements</b>
+              <b>הישגים</b>
               <small>
                 {unlocked.length} / {ACHIEVEMENTS.length}
               </small>
             </button>
             <button className="tile" onClick={() => go('stats')}>
               <BarChart3 size={22} />
-              <b>Statistics</b>
-              <small>Ranking</small>
+              <b>סטטיסטיקה</b>
+              <small>דירוג</small>
             </button>
             <button className="tile" onClick={() => go('instructions')}>
               <BookOpen size={22} />
-              <b>Instructions</b>
-              <small>How to play</small>
+              <b>הוראות</b>
+              <small>איך משחקים</small>
             </button>
             <button className="tile" onClick={() => go('settings')}>
               <Settings size={22} />
-              <b>Settings</b>
-              <small>Sound, text</small>
+              <b>הגדרות</b>
+              <small>צליל, טקסט</small>
             </button>
           </div>
         </section>
@@ -157,43 +158,43 @@ export function Dashboard() {
         {/* World map */}
         <section className="panel span-8">
           <div className="panel-title">
-            <Globe2 size={16} /> World map — case locations
+            <Globe2 size={16} /> מפת העולם: מיקומי התיקים
           </div>
           <WorldMap mode="explore" markers={markers} showNames />
           <div className="row small muted" style={{ marginTop: 8 }}>
-            <span className="badge cyan">Open</span>
-            <span className="badge amber">In progress</span>
-            <span className="badge green">Closed</span>
-            <span className="dim">DD-2045 spans the whole world.</span>
+            <span className="badge cyan">פתוח</span>
+            <span className="badge amber">בתהליך</span>
+            <span className="badge green">סגור</span>
+            <span className="dim">DD-2045 משתרע על פני העולם כולו.</span>
           </div>
         </section>
 
         {/* Evidence center */}
         <section className="panel span-4">
           <div className="panel-title">
-            <Database size={16} /> Evidence management
+            <Database size={16} /> ניהול ראיות
           </div>
           <div className="stat-grid">
             <div className="stat">
               <b>{save.stats.evidenceOpened}</b>
-              <span>Items examined</span>
+              <span>פריטים שנבדקו</span>
             </div>
             <div className="stat">
               <b>{save.stats.hotspotsFound}</b>
-              <span>Details found</span>
+              <span>פרטים שנמצאו</span>
             </div>
             <div className="stat">
               <b>{relevantMarks}</b>
-              <span>Marked relevant</span>
+              <span>סומנו כרלוונטיים</span>
             </div>
           </div>
           <div className="col" style={{ marginTop: 12, gap: 6 }}>
             {current ? (
               <button className="btn block" onClick={() => beginCase(current.id)}>
-                <ScanSearch size={16} /> Open {current.caseNumber} evidence
+                <ScanSearch size={16} /> פתיחת הראיות של {current.caseNumber}
               </button>
             ) : (
-              <span className="small dim">Open a case to examine its evidence.</span>
+              <span className="small dim">פתחו תיק כדי לבחון את הראיות שלו.</span>
             )}
           </div>
         </section>
@@ -201,15 +202,15 @@ export function Dashboard() {
         {/* Achievements */}
         <section className="panel span-6">
           <div className="panel-title">
-            <Award size={16} /> Achievements
+            <Award size={16} /> הישגים
             <span className="spacer" />
             <button className="btn small ghost" onClick={() => go('achievements')}>
-              All
+              הכול
             </button>
           </div>
-          <Progress value={(unlocked.length / ACHIEVEMENTS.length) * 100} label="Achievements" />
+          <Progress value={(unlocked.length / ACHIEVEMENTS.length) * 100} label="הישגים" />
           <div className="col" style={{ marginTop: 12, gap: 8 }}>
-            {recent.length === 0 && <span className="small dim">No achievements yet — finish the tutorial or close a case.</span>}
+            {recent.length === 0 && <span className="small dim">עדיין אין הישגים. סיימו את המדריך או סגרו תיק.</span>}
             {recent.map((a) => (
               <div className="ach unlocked" key={a.id}>
                 <span className="ach-icon">
@@ -227,38 +228,38 @@ export function Dashboard() {
         {/* Stats */}
         <section className="panel span-6">
           <div className="panel-title">
-            <BarChart3 size={16} /> Investigation statistics
+            <BarChart3 size={16} /> סטטיסטיקת חקירות
             <span className="spacer" />
             <button className="btn small ghost" onClick={() => go('stats')}>
-              Details
+              פרטים
             </button>
           </div>
           <div className="stat-grid">
             <div className="stat">
               <b>{save.stats.casesCompleted}</b>
-              <span>Reports filed</span>
+              <span>דוחות שהוגשו</span>
             </div>
             <div className="stat">
               <b>{save.stats.correctAnswers}</b>
-              <span>Correct</span>
+              <span>תשובות נכונות</span>
             </div>
             <div className="stat">
               <b>{save.stats.wrongAnswers}</b>
-              <span>Wrong</span>
+              <span>תשובות שגויות</span>
             </div>
             <div className="stat">
               <b>{save.stats.hintsUsed}</b>
-              <span>Hints</span>
+              <span>רמזים</span>
             </div>
             <div className="stat">
               <b>{formatDuration(save.stats.playMs)}</b>
-              <span>Case time</span>
+              <span>זמן חקירה</span>
             </div>
             <div className="stat">
               <b>
                 <Star size={16} /> {Object.keys(save.explorer).length}
               </b>
-              <span>Continents</span>
+              <span>יבשות</span>
             </div>
           </div>
         </section>

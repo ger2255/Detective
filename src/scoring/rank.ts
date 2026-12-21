@@ -22,23 +22,23 @@ export function rankFor(s: SaveData): Rank {
   const solved = res.filter((r) => r.last.conclusionCorrect || r.bestGrade !== 'none').length;
   const silverPlus = res.filter((r) => r.bestGrade === 'silver' || r.bestGrade === 'gold').length;
   const allGold = SCENARIOS.every((sc) => s.results[sc.id]?.bestGrade === 'gold');
-  if (allGold) return { id: 'gold', title: 'Gold Detective' };
-  if (silverPlus >= 3) return { id: 'silver', title: 'Silver Detective', next: 'Earn Gold on all five cases to become a Gold Detective.' };
-  if (solved >= 1) return { id: 'bronze', title: 'Bronze Detective', next: 'Earn Silver or better on three cases to become a Silver Detective.' };
-  return { id: 'trainee', title: 'Trainee Investigator', next: 'Solve your first case to become a Bronze Detective.' };
+  if (allGold) return { id: 'gold', title: 'בלש זהב' };
+  if (silverPlus >= 3) return { id: 'silver', title: 'בלש כסף', next: 'השיגו ציון זהב בכל חמשת התיקים כדי להפוך לבלש זהב.' };
+  if (solved >= 1) return { id: 'bronze', title: 'בלש ארד', next: 'השיגו ציון כסף ומעלה בשלושה תיקים כדי להפוך לבלש כסף.' };
+  return { id: 'trainee', title: 'חוקר מתלמד', next: 'פתרו את התיק הראשון שלכם כדי להפוך לבלש ארד.' };
 }
 
 /** Fictional bureau leaderboard; the player is inserted by total score. */
 export const RIVALS = [
-  { name: 'Agent Okafor', score: 4100 },
-  { name: 'Agent Lindqvist', score: 3350 },
-  { name: 'Agent Moreau', score: 2600 },
-  { name: 'Agent Tanaka', score: 1800 },
-  { name: 'Agent Silva', score: 1100 },
-  { name: 'Agent Novak', score: 450 },
+  { name: 'הסוכן אוקאפור', score: 4100 },
+  { name: 'הסוכנת לינדקוויסט', score: 3350 },
+  { name: 'הסוכן מורו', score: 2600 },
+  { name: 'הסוכנת טנקה', score: 1800 },
+  { name: 'הסוכן סילבה', score: 1100 },
+  { name: 'הסוכנת נובאק', score: 450 },
 ];
 
 export function leaderboard(s: SaveData): { name: string; score: number; you: boolean }[] {
-  const you = { name: s.player?.name ?? 'You', score: totalScore(s), you: true };
+  const you = { name: s.player?.name ?? 'את/ה', score: totalScore(s), you: true };
   return [...RIVALS.map((r) => ({ ...r, you: false })), you].sort((a, b) => b.score - a.score);
 }

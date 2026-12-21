@@ -4,7 +4,9 @@
 
 A single-player browser investigation game: digital forensics, OSINT, world exploration, mystery solving and final case reports. It runs on Windows desktops and laptops, Android phones and iPhones in Chrome, Edge, Firefox and Safari, and it can be installed as a Progressive Web App (PWA) that works offline.
 
-It doesn't need a paid API or an account. All case data is fictional and bundled with the game.
+It doesn't need a paid API or an account.
+
+The game's interface and all case content are in **Hebrew** with a right-to-left layout. Technical evidence (EXIF fields, email headers, coordinates) keeps its original form. All case data is fictional and bundled with the game.
 
 ## Features
 

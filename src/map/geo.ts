@@ -4,6 +4,7 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import atlas from 'world-atlas/countries-110m.json';
 import type { LatLon } from '../game/types';
+import { COUNTRY_NAMES_HE } from './country-names-he';
 
 export type CountryFeature = Feature<Geometry, { name: string }> & { id: string };
 
@@ -21,7 +22,7 @@ export function countries(): CountryFeature[] {
 }
 
 export function countryName(id: string): string {
-  return countries().find((f) => f.id === id)?.properties.name ?? id;
+  return COUNTRY_NAMES_HE[id] ?? countries().find((f) => f.id === id)?.properties.name ?? id;
 }
 
 export function countryAt(p: LatLon): CountryFeature | undefined {

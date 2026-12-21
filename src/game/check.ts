@@ -22,22 +22,22 @@ export function checkAnswer(task: Task, answer: unknown): CheckResult {
       const right = sel.filter((s) => correct.includes(s)).length;
       const wrongPicks = sel.length - right;
       const ok = sameSet(sel, correct);
-      let message = ok ? 'Correct.' : 'Not quite.';
+      let message = ok ? 'נכון.' : 'לא בדיוק.';
       if (!ok && correct.length > 1) {
-        message = `${right} of ${correct.length} correct${wrongPicks ? `, ${wrongPicks} incorrect selection${wrongPicks > 1 ? 's' : ''}` : ''}.`;
+        message = `${right} מתוך ${correct.length} נכונות${wrongPicks ? `, ${wrongPicks === 1 ? 'בחירה שגויה אחת' : `${wrongPicks} בחירות שגויות`}` : ''}.`;
       }
       return { correct: ok, right, total: correct.length, message };
     }
     case 'mapPin': {
       const p = answer as LatLon | undefined;
-      if (!p) return { correct: false, right: 0, total: 1, message: 'Drop a pin on the map first.' };
+      if (!p) return { correct: false, right: 0, total: 1, message: 'נעצו קודם סיכה במפה.' };
       const d = haversineKm(p, task.target);
       const ok = d <= task.radiusKm;
       return {
         correct: ok,
         right: ok ? 1 : 0,
         total: 1,
-        message: ok ? `Correct — ${Math.round(d)} km from the target.` : `Your pin is about ${Math.round(d)} km away. Needs to be within ${task.radiusKm} km.`,
+        message: ok ? `נכון: ${Math.round(d)} ק״מ מהיעד.` : `הסיכה שלכם במרחק של כ-${Math.round(d)} ק״מ. היא צריכה להיות ברדיוס של ${task.radiusKm} ק״מ.`,
       };
     }
     case 'match': {
@@ -45,13 +45,13 @@ export function checkAnswer(task: Task, answer: unknown): CheckResult {
       const keys = Object.keys(task.pairs);
       const right = keys.filter((k) => a[k] === task.pairs[k]).length;
       const ok = right === keys.length;
-      return { correct: ok, right, total: keys.length, message: ok ? 'All pairs correct.' : `${right} of ${keys.length} pairs correct.` };
+      return { correct: ok, right, total: keys.length, message: ok ? 'כל הזוגות נכונים.' : `${right} מתוך ${keys.length} זוגות נכונים.` };
     }
     case 'timeline': {
       const order = (answer as string[]) ?? [];
       const right = task.order.filter((id, i) => order[i] === id).length;
       const ok = right === task.order.length;
-      return { correct: ok, right, total: task.order.length, message: ok ? 'Timeline reconstructed.' : `${right} of ${task.order.length} events are in the right position.` };
+      return { correct: ok, right, total: task.order.length, message: ok ? 'ציר הזמן שוחזר.' : `${right} מתוך ${task.order.length} אירועים נמצאים במקום הנכון.` };
     }
     case 'deduction': {
       const links = ((answer as [string, string][]) ?? []).map(linkKey);
@@ -63,7 +63,7 @@ export function checkAnswer(task: Task, answer: unknown): CheckResult {
         correct: ok,
         right,
         total: req.length,
-        message: ok ? 'Every connection holds up.' : `${right} of ${req.length} required connections found${extra ? `, ${extra} unsupported connection${extra > 1 ? 's' : ''}` : ''}.`,
+        message: ok ? 'כל החיבורים מחזיקים.' : `נמצאו ${right} מתוך ${req.length} החיבורים הנדרשים${extra ? `, ${extra === 1 ? 'חיבור אחד לא נתמך' : `${extra} חיבורים לא נתמכים`}` : ''}.`,
       };
     }
     case 'elimination': {
@@ -77,16 +77,16 @@ export function checkAnswer(task: Task, answer: unknown): CheckResult {
         right,
         total: shouldGo.length,
         message: ok
-          ? 'Only the supported theory remains.'
+          ? 'נשארה רק התאוריה הנתמכת.'
           : keptWrongly
-            ? 'You eliminated a theory the evidence supports.'
-            : `${right} of ${shouldGo.length} false theories eliminated.`,
+            ? 'פסלתם תאוריה שהראיות תומכות בה.'
+            : `נפסלו ${right} מתוך ${shouldGo.length} התאוריות השגויות.`,
       };
     }
   }
 }
 
-/** The correct answer for a task, used by "Reveal answer" and tests. */
+/** The correct answer for a task, used by the reveal-answer button and tests. */
 export function solutionFor(task: Task): unknown {
   switch (task.type) {
     case 'choice':

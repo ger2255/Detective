@@ -113,7 +113,7 @@ describe('geographic facts', () => {
   it('Prague route coordinates fall in the expected countries', () => {
     const s = SCENARIOS.find((x) => x.id === 'prague-route')!;
     const pts = s.evidence.find((e) => e.id === 'coords')!.points!;
-    const expected: Record<string, string> = { 'Point 1': '203', 'Point 2': '276', 'Point 3': '348', 'Point 4': '040' };
+    const expected: Record<string, string> = { 'נקודה 1': '203', 'נקודה 2': '276', 'נקודה 3': '348', 'נקודה 4': '040' };
     for (const p of pts) expect(countryAt(p)?.id, p.label).toBe(expected[p.label]);
   });
 

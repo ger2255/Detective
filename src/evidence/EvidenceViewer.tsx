@@ -19,13 +19,13 @@ export const KIND_ICON = {
 } as const;
 
 export const KIND_LABEL: Record<Evidence['kind'], string> = {
-  photo: 'Photograph',
-  document: 'Document',
-  email: 'Email',
-  metadata: 'Metadata',
-  coordinates: 'Coordinates',
-  log: 'Log',
-  map: 'Map',
+  photo: 'תצלום',
+  document: 'מסמך',
+  email: 'מייל',
+  metadata: 'מטא-דאטה',
+  coordinates: 'קואורדינטות',
+  log: 'יומן',
+  map: 'מפה',
 };
 
 export function EvidenceBody({ ev, caseId, lite }: { ev: Evidence; caseId: string; lite?: boolean }) {
@@ -42,7 +42,7 @@ export function EvidenceBody({ ev, caseId, lite }: { ev: Evidence; caseId: strin
           <PhotoInspector art={ev.art} hotspots={ev.hotspots ?? []} found={found} onFind={(id) => findHotspot(caseId, `${ev.id}:${id}`)} />
         ))}
       {ev.kind === 'email' && ev.fields && (
-        <div className="email-head">
+        <div className="email-head" dir="ltr">
           {ev.fields.map((f) => (
             <div key={f.id}>
               <span>{f.key}:</span> {f.value}
@@ -56,7 +56,7 @@ export function EvidenceBody({ ev, caseId, lite }: { ev: Evidence; caseId: strin
             {ev.fields.map((f) => (
               <tr key={f.id}>
                 <th scope="row">{f.key}</th>
-                <td>{f.value}</td>
+                <td dir="auto">{f.value}</td>
               </tr>
             ))}
           </tbody>
@@ -127,8 +127,8 @@ export function EvidenceItem({ ev, caseId, active, onOpen }: { ev: Evidence; cas
         <small>{KIND_LABEL[ev.kind]}</small>
       </span>
       <span className="ev-flags">
-        {relevant && <Star size={15} color="var(--amber)" fill="var(--amber)" aria-label="Marked relevant" />}
-        {!viewed && <span className="badge cyan">NEW</span>}
+        {relevant && <Star size={15} color="var(--amber)" fill="var(--amber)" aria-label="סומן כרלוונטי" />}
+        {!viewed && <span className="badge cyan">חדש</span>}
       </span>
     </button>
   );
@@ -152,7 +152,7 @@ export function EvidenceCenter({ scenario, openId, setOpenId }: { scenario: Scen
     <div className="ev-center">
       <div className="panel ev-center-list">
         <div className="panel-title">
-          <Database size={16} /> Evidence ({scenario.evidence.length})
+          <Database size={16} /> ראיות ({scenario.evidence.length})
         </div>
         <div className="ev-list">
           {scenario.evidence.map((ev) => (
@@ -160,7 +160,7 @@ export function EvidenceCenter({ scenario, openId, setOpenId }: { scenario: Scen
           ))}
         </div>
         <p className="small dim" style={{ marginTop: 12, marginBottom: 0 }}>
-          ★ Mark evidence as relevant to pre-select it for your final report.
+          ★ סמנו ראיה כרלוונטית כדי לבחור אותה מראש לדוח הסופי.
         </p>
       </div>
       {current && (
@@ -176,13 +176,13 @@ export function EvidenceCenter({ scenario, openId, setOpenId }: { scenario: Scen
                   className="select"
                   style={{ width: 'auto', minHeight: 36 }}
                   value={compare ?? ''}
-                  aria-label="Compare with"
+                  aria-label="השוואה עם"
                   onChange={(e) => {
                     setCompare(e.target.value || null);
                     if (e.target.value) viewEvidence(scenario.id, e.target.value);
                   }}
                 >
-                  <option value="">Compare with…</option>
+                  <option value="">השוואה עם…</option>
                   {scenario.evidence
                     .filter((e) => e.id !== current.id)
                     .map((e) => (
@@ -201,8 +201,8 @@ export function EvidenceCenter({ scenario, openId, setOpenId }: { scenario: Scen
                 relevant={!!s?.relevant.includes(other.id)}
                 onToggle={() => toggleRelevant(scenario.id, other.id)}
                 compareControl={
-                  <button className="btn small ghost" onClick={() => setCompare(null)} aria-label="Close comparison">
-                    <X size={16} /> Close
+                  <button className="btn small ghost" onClick={() => setCompare(null)} aria-label="סגירת ההשוואה">
+                    <X size={16} /> סגירה
                   </button>
                 }
               />
@@ -238,7 +238,7 @@ function EvidencePane({
         <span className="badge">{KIND_LABEL[ev.kind]}</span>
         <span className="spacer" />
         <button className={`btn small ${relevant ? 'success' : ''}`} onClick={onToggle} aria-pressed={relevant}>
-          <Star size={15} fill={relevant ? 'currentColor' : 'none'} /> {relevant ? 'Relevant' : 'Mark relevant'}
+          <Star size={15} fill={relevant ? 'currentColor' : 'none'} /> {relevant ? 'רלוונטי' : 'סימון כרלוונטי'}
         </button>
         {!lite && <Columns2 size={16} className="hide-mobile" color="var(--text-3)" aria-hidden="true" />}
         {compareControl}

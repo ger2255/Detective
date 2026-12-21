@@ -117,7 +117,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setSave((s) => ({ ...s, achievements: { ...s.achievements, ...Object.fromEntries(fresh.map((id) => [id, now])) } }));
     fresh.forEach((id) => {
       const a = ACHIEVEMENTS.find((x) => x.id === id)!;
-      toast({ title: `Achievement unlocked: ${a.title}`, body: a.description, tone: 'achievement' });
+      toast({ title: `הישג חדש: ${a.title}`, body: a.description, tone: 'achievement' });
     });
     sound.play('achievement');
   }, [save, toast]);
@@ -156,7 +156,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     (name: string) => {
       const fresh = freshSave();
       fresh.settings = saveRef.current.settings;
-      fresh.player = { name: name.trim() || 'Detective', createdAt: Date.now() };
+      fresh.player = { name: name.trim() || 'בלש', createdAt: Date.now() };
       setSave(fresh);
       history.current = [];
       go('dashboard');
@@ -243,7 +243,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const submitAnswer = useCallback((caseId: string, taskId: string, answer: unknown): CheckResult => {
     const scenario = getScenario(caseId);
     const task = scenario?.tasks.find((t) => t.id === taskId);
-    if (!scenario || !task) return { correct: false, right: 0, total: 0, message: 'Unknown task.' };
+    if (!scenario || !task) return { correct: false, right: 0, total: 0, message: 'משימה לא מוכרת.' };
     const result = checkAnswer(task, answer);
     sound.play(result.correct ? 'correct' : 'wrong');
     setSave((s) => {

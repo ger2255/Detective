@@ -165,6 +165,7 @@ export function PhotoInspector({
             const t = this.add
               .text(h.x * SCALE, (h.y - h.r) * SCALE - 14, h.label, {
                 fontFamily: 'system-ui, sans-serif',
+                rtl: true,
                 fontSize: '26px',
                 color: '#e7fff5',
                 backgroundColor: 'rgba(6,40,30,0.85)',
@@ -204,31 +205,31 @@ export function PhotoInspector({
 
   return (
     <div>
-      <div className="inspector" ref={host} aria-label="Photo inspector. Drag to pan, scroll or pinch to zoom." role="img">
+      <div className="inspector" ref={host} aria-label="בוחן התמונות. גררו כדי להזיז, גללו או צבטו כדי להגדיל." role="img">
         {!ready && <img src={artUrl(art)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
         <div className="scanline" />
       </div>
       <div className="inspector-tools">
-        <button className="btn small" onClick={() => api.current?.zoom(1.4)} aria-label="Zoom in">
-          <ZoomIn size={16} /> Zoom
+        <button className="btn small" onClick={() => api.current?.zoom(1.4)} aria-label="הגדלה">
+          <ZoomIn size={16} /> הגדלה
         </button>
-        <button className="btn small" onClick={() => api.current?.zoom(1 / 1.4)} aria-label="Zoom out">
+        <button className="btn small" onClick={() => api.current?.zoom(1 / 1.4)} aria-label="הקטנה">
           <ZoomOut size={16} />
         </button>
-        <button className="btn small" onClick={() => api.current?.reset()} aria-label="Fit to view">
+        <button className="btn small" onClick={() => api.current?.reset()} aria-label="התאמה לתצוגה">
           <Maximize2 size={16} />
         </button>
         <span className="spacer" />
         {total > 0 && (
           <span className={`badge ${zoomed ? 'cyan' : ''}`}>
-            <ScanSearch size={14} /> {zoomed ? 'Scanner active — hover or tap details' : 'Zoom in to activate the scanner'}
+            <ScanSearch size={14} /> {zoomed ? 'הסורק פעיל: רחפו מעל פרטים או הקישו עליהם' : 'הגדילו את התמונה כדי להפעיל את הסורק'}
           </span>
         )}
       </div>
       {total > 0 && (
         <div className="clue-list">
           <div className="small dim">
-            Details discovered: {got.length} / {total}
+            פרטים שהתגלו: {got.length} / {total}
           </div>
           {hotspots.map((h) =>
             found.includes(h.id) ? (
@@ -242,7 +243,7 @@ export function PhotoInspector({
             ) : (
               <div className="clue locked" key={h.id}>
                 <Lock size={16} style={{ flex: 'none', marginTop: 3 }} />
-                <div className="small">Undiscovered detail</div>
+                <div className="small">פרט שעוד לא התגלה</div>
               </div>
             ),
           )}

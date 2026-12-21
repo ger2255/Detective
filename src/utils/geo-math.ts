@@ -12,7 +12,8 @@ export function haversineKm(a: LatLon, b: LatLon): number {
 export function formatLatLon(p: LatLon, digits = 4): string {
   const lat = `${Math.abs(p.lat).toFixed(digits)}° ${p.lat >= 0 ? 'N' : 'S'}`;
   const lon = `${Math.abs(p.lon).toFixed(digits)}° ${p.lon >= 0 ? 'E' : 'W'}`;
-  return `${lat}, ${lon}`;
+  // Left-to-right isolates keep the coordinate readable inside right-to-left (Hebrew) text.
+  return `\u2066${lat}, ${lon}\u2069`;
 }
 
 export function formatDuration(ms: number): string {

@@ -62,38 +62,38 @@ export function TitleScreen() {
       <Backdrop />
       <div className="title-card rise">
         <Logo size={96} className="title-logo" />
-        <h1 className="title-main">DIGITAL DETECTIVE</h1>
-        <div className="title-sub">GLOBAL INVESTIGATION</div>
-        <p className="title-tag">“Observe. Analyze. Connect the Evidence. Solve the Mystery.”</p>
+        <h1 className="title-main">בלש דיגיטלי</h1>
+        <div className="title-sub">חקירה גלובלית</div>
+        <p className="title-tag">״התבוננו. נתחו. חברו את הראיות. פתרו את התעלומה.״</p>
         <div className="title-menu">
           <button className="btn primary" onClick={click(startNew)}>
-            <Play size={18} /> Start new game
+            <Play size={18} /> משחק חדש
           </button>
           <button className="btn" onClick={click(cont)} disabled={!progress}>
-            <FolderOpen size={18} /> Continue investigation
+            <FolderOpen size={18} /> המשך חקירה
           </button>
           <button className="btn" onClick={click(() => (progress ? go('missions') : go('newgame', 'missions')))}>
-            <Briefcase size={18} /> Select mission
+            <Briefcase size={18} /> בחירת משימה
           </button>
           <button className="btn" onClick={click(() => go('achievements'))}>
-            <Trophy size={18} /> Achievements
+            <Trophy size={18} /> הישגים
           </button>
           <button className="btn" onClick={click(() => go('instructions'))}>
-            <BookOpen size={18} /> Game instructions
+            <BookOpen size={18} /> הוראות המשחק
           </button>
           <button className="btn" onClick={click(() => go('settings'))}>
-            <Settings size={18} /> Settings
+            <Settings size={18} /> הגדרות
           </button>
         </div>
         <div className="title-foot">
-          {progress ? `Welcome back, ${save.player!.name}.` : 'Single-player · Works offline · Progress saves automatically'}
+          {progress ? `ברוכים השבים, ${save.player!.name}.` : 'שחקן יחיד · עובד גם בלי חיבור לאינטרנט · ההתקדמות נשמרת אוטומטית'}
         </div>
       </div>
       {confirm && (
         <ConfirmDialog
-          title="Start a new game?"
-          message={<p>Starting a new game erases your current progress, scores and achievements. Your settings are kept.</p>}
-          confirmLabel="Start over"
+          title="להתחיל משחק חדש?"
+          message={<p>התחלת משחק חדש מוחקת את ההתקדמות, הניקוד וההישגים הנוכחיים שלכם. ההגדרות נשמרות.</p>}
+          confirmLabel="להתחיל מחדש"
           danger
           onCancel={() => setConfirm(false)}
           onConfirm={() => {

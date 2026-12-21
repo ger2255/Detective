@@ -3,11 +3,11 @@ import type { Scenario, Task } from '../../src/game/types';
 
 export async function newPlayer(page: Page, name = 'Tester') {
   await page.goto('/');
-  await page.getByRole('button', { name: /start new game/i }).click();
-  await page.getByPlaceholder('Detective name').fill(name);
-  await page.getByRole('button', { name: /begin career/i }).click();
-  await page.getByRole('button', { name: /skip tutorial/i }).click();
-  await expect(page.getByText('Investigator profile')).toBeVisible();
+  await page.getByRole('button', { name: /משחק חדש/ }).click();
+  await page.getByPlaceholder('שם הבלש').fill(name);
+  await page.getByRole('button', { name: /תחילת הקריירה/ }).click();
+  await page.getByRole('button', { name: /דילוג על המדריך/ }).click();
+  await expect(page.getByText('פרופיל החוקר')).toBeVisible();
 }
 
 export async function noHorizontalOverflow(page: Page, where: string) {
@@ -18,13 +18,13 @@ export async function noHorizontalOverflow(page: Page, where: string) {
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const MODULE_TAB: Record<string, RegExp> = {
-  analysis: /analysis/i,
-  map: /map/i,
-  timeline: /timeline/i,
-  board: /board/i,
-  report: /report/i,
-  evidence: /evidence/i,
-  case: /case/i,
+  analysis: /ניתוח/,
+  map: /מפ/,
+  timeline: /ציר/,
+  board: /לוח/,
+  report: /דוח/,
+  evidence: /ראיות/,
+  case: /תיק/,
 };
 
 export async function openModule(page: Page, module: string) {
@@ -66,7 +66,7 @@ export async function solveTask(page: Page, task: Task) {
           const labels = await card.locator('.tl-item .tl-text b').allTextContents();
           const cur = labels.indexOf(want);
           if (cur === target) break;
-          await card.getByRole('button', { name: `Move ${want} up`, exact: true }).click();
+          await card.getByRole('button', { name: `הזזת ${want} למעלה`, exact: true }).click();
         }
       }
       break;
@@ -75,43 +75,43 @@ export async function solveTask(page: Page, task: Task) {
       for (const id of task.correct) await tapCountry(card, id);
       break;
     case 'mapPin':
-      await card.getByLabel('Latitude').fill(String(task.target.lat));
-      await card.getByLabel('Longitude').fill(String(task.target.lon));
-      await card.getByRole('button', { name: /place pin/i }).click();
+      await card.getByLabel('קו רוחב').fill(String(task.target.lat));
+      await card.getByLabel('קו אורך').fill(String(task.target.lon));
+      await card.getByRole('button', { name: /נעיצת סיכה/ }).click();
       break;
     case 'deduction':
       for (const [a, b] of task.links) {
-        await card.getByLabel('First card').selectOption(a);
-        await card.getByLabel('Second card').selectOption(b);
-        await card.getByRole('button', { name: 'Connect', exact: true }).click();
+        await card.getByLabel('כרטיס ראשון').selectOption(a);
+        await card.getByLabel('כרטיס שני').selectOption(b);
+        await card.getByRole('button', { name: 'חיבור', exact: true }).click();
       }
       break;
     case 'elimination':
       for (const t of task.theories) if (t.id !== task.keep) await card.getByRole('button', { name: new RegExp('^' + esc(t.label)) }).click();
       break;
   }
-  await card.getByRole('button', { name: /check answer/i }).click();
-  await expect(card.getByText(/^Solved\./)).toBeVisible();
+  await card.getByRole('button', { name: /בדיקת התשובה/ }).click();
+  await expect(card.getByText(/^נפתר\./)).toBeVisible();
 }
 
 /** Play a whole case perfectly and submit the report. */
 export async function playCase(page: Page, s: Scenario) {
   await page.locator('.mission', { hasText: s.title }).getByRole('button').click();
-  await page.getByRole('button', { name: /begin investigation|replay investigation/i }).click();
+  await page.getByRole('button', { name: /תחילת החקירה|חקירה חוזרת/ }).click();
   await expect(page.getByRole('heading', { name: s.title })).toBeVisible();
   for (const t of s.tasks) {
     await openModule(page, t.module);
     await solveTask(page, t);
   }
   await openModule(page, 'report');
-  await expect(page.getByText(/all investigation tasks are resolved/i)).toBeVisible();
+  await expect(page.getByText(/כל משימות החקירה נפתרו/)).toBeVisible();
   for (const id of s.report.requiredEvidence) {
     const title = s.evidence.find((e) => e.id === id)!.title;
     await page.getByRole('button', { name: new RegExp('^' + esc(title)) }).locator('visible=true').first().click();
   }
   const conc = s.report.options.find((o) => o.id === s.report.correct)!.label;
   await page.getByRole('button', { name: new RegExp('^' + esc(conc) + '$') }).click();
-  await page.getByRole('button', { name: /submit investigation/i }).click();
-  await page.getByRole('button', { name: /submit report/i }).click();
-  await expect(page.getByText('Investigation report')).toBeVisible();
+  await page.getByRole('button', { name: /הגשת החקירה/ }).click();
+  await page.getByRole('button', { name: /הגשת הדוח/ }).click();
+  await expect(page.getByRole('heading', { name: 'דוח החקירה', exact: true })).toBeVisible();
 }

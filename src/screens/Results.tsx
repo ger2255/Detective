@@ -4,6 +4,7 @@ import { Shell } from '../components/Shell';
 import { getScenario } from '../scenarios';
 import { formatDuration } from '../utils/geo-math';
 import { Progress } from '../components/ui';
+import { GRADE_LABEL } from '../i18n';
 
 export function Results() {
   const { param, save, go, openCase } = useGame();
@@ -11,9 +12,9 @@ export function Results() {
   const r = s ? save.results[s.id] : undefined;
   if (!s || !r) {
     return (
-      <Shell title="No report found">
+      <Shell title="לא נמצא דוח">
         <button className="btn" onClick={() => go('dashboard')}>
-          Dashboard
+          לוח הבקרה
         </button>
       </Shell>
     );
@@ -21,35 +22,35 @@ export function Results() {
   const b = r.last;
   const grade = b.grade;
   const lines: [string, number, number][] = [
-    ['Correctness (identification & geography)', b.correctness, b.correctnessMax],
-    ['Evidence analysis & selection', b.evidence, b.evidenceMax],
-    ['Logical reasoning (timeline & deduction)', b.reasoning, b.reasoningMax],
-    ['Final conclusion', b.conclusion, b.conclusionMax],
-    ['Time bonus', b.timeBonus, b.timeBonusMax],
+    ['נכונות (זיהוי וגאוגרפיה)', b.correctness, b.correctnessMax],
+    ['ניתוח ובחירת ראיות', b.evidence, b.evidenceMax],
+    ['היסק לוגי (ציר זמן והיסק)', b.reasoning, b.reasoningMax],
+    ['מסקנה סופית', b.conclusion, b.conclusionMax],
+    ['בונוס זמן', b.timeBonus, b.timeBonusMax],
   ];
   return (
-    <Shell title="Investigation report" kicker={`${s.caseNumber} · ${s.title}`} back={false}>
+    <Shell title="דוח החקירה" kicker={`${s.caseNumber} · ${s.title}`} back={false}>
       <div className="grid cols-2" style={{ alignItems: 'start' }}>
         <div className="panel rise">
           <div className="row" style={{ gap: 18 }}>
-            <div className={`medal ${grade}`} aria-label={`Grade ${grade}`}>
-              {grade === 'none' ? 'NO MEDAL' : `${grade.toUpperCase()}\nDETECTIVE`}
+            <div className={`medal ${grade}`} aria-label={`ציון: ${GRADE_LABEL[grade]}`}>
+              {grade === 'none' ? 'ללא מדליה' : `בלש\n${GRADE_LABEL[grade]}`}
             </div>
             <div style={{ minWidth: 0 }}>
-              <div className="kicker">Final score</div>
+              <div className="kicker">ניקוד סופי</div>
               <div className="score-big">{b.total}</div>
               <div className="muted mono">
-                of {b.max} · {b.percent}%
+                מתוך {b.max} · {b.percent}%
               </div>
             </div>
           </div>
           <div style={{ marginTop: 16 }}>
-            <Progress value={b.percent} label="Score percent" />
+            <Progress value={b.percent} label="אחוז הניקוד" />
           </div>
           <div className={`feedback ${b.conclusionCorrect ? 'ok' : 'bad'}`} style={{ marginTop: 16 }}>
             {b.conclusionCorrect ? <CheckCircle2 size={18} style={{ flex: 'none' }} /> : <XCircle size={18} style={{ flex: 'none' }} />}
             <span>
-              <b>{b.conclusionCorrect ? 'Conclusion confirmed. ' : 'Conclusion rejected. '}</b>
+              <b>{b.conclusionCorrect ? 'המסקנה אושרה. ' : 'המסקנה נדחתה. '}</b>
               {s.report.explanation}
             </span>
           </div>
@@ -60,19 +61,19 @@ export function Results() {
           )}
           <div className="row" style={{ marginTop: 16 }}>
             <button className="btn primary" onClick={() => go('missions')}>
-              <FolderOpen size={16} /> Next mission
+              <FolderOpen size={16} /> המשימה הבאה
             </button>
             <button className="btn" onClick={() => openCase(s.id)}>
-              <RotateCcw size={16} /> Replay case
+              <RotateCcw size={16} /> משחק חוזר בתיק
             </button>
             <button className="btn ghost" onClick={() => go('dashboard')}>
-              <Home size={16} /> Dashboard
+              <Home size={16} /> לוח הבקרה
             </button>
           </div>
         </div>
         <div className="panel rise">
           <div className="panel-title">
-            <FileCheck2 size={16} /> Evaluation
+            <FileCheck2 size={16} /> הערכה
           </div>
           {lines.map(([label, v, max]) => (
             <div className="score-line" key={label}>
@@ -83,31 +84,31 @@ export function Results() {
             </div>
           ))}
           <div className="score-line">
-            <span>Hints used</span>
+            <span>רמזים שנוצלו</span>
             <b>
               {b.hintsUsed} (−{b.hintPenalty})
             </b>
           </div>
           <div className="score-line">
-            <span>Wrong attempts</span>
+            <span>ניסיונות שגויים</span>
             <b>{b.wrongAnswers}</b>
           </div>
           <div className="score-line">
-            <span>Time required</span>
+            <span>זמן החקירה</span>
             <b>{formatDuration(b.elapsedMs)}</b>
           </div>
           <div className="score-line">
-            <span>Par time</span>
+            <span>זמן יעד</span>
             <b>{s.parMinutes}:00</b>
           </div>
           <div className="score-line" style={{ borderBottom: 0 }}>
-            <span>Best on record</span>
+            <span>השיא שלכם</span>
             <b>
-              {r.bestScore} ({r.bestGrade})
+              {r.bestScore} ({GRADE_LABEL[r.bestGrade]})
             </b>
           </div>
           <p className="small dim" style={{ marginBottom: 0 }}>
-            Grades: Gold ≥ 90% · Silver ≥ 70% · Bronze ≥ 50%. Hint and wrong-answer penalties are already deducted from each task.
+            ציונים: זהב ≥ 90% · כסף ≥ 70% · ארד ≥ 50%. הקנסות על רמזים ועל תשובות שגויות כבר נוכו מכל משימה.
           </p>
         </div>
       </div>

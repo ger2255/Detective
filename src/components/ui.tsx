@@ -23,6 +23,7 @@ import {
 import { useGame } from '../game/GameContext';
 import type { Grade } from '../game/types';
 import { sound } from '../audio/sound';
+import { GRADE_LABEL } from '../i18n';
 
 export function Logo({ size = 34, className = 'logo' }: { size?: number; className?: string }) {
   return (
@@ -76,7 +77,7 @@ export function Modal({
         <div className="modal-head">
           {icon}
           <h2>{title}</h2>
-          <button className="btn ghost icon-btn" onClick={onClose} aria-label="Close">
+          <button className="btn ghost icon-btn" onClick={onClose} aria-label="סגירה">
             <X size={20} />
           </button>
         </div>
@@ -110,7 +111,7 @@ export function ConfirmDialog({
       footer={
         <>
           <button className="btn ghost" onClick={onCancel}>
-            Cancel
+            ביטול
           </button>
           <button className={`btn ${danger ? 'danger' : 'primary'}`} onClick={onConfirm}>
             {confirmLabel}
@@ -165,8 +166,8 @@ export function Toasts() {
 }
 
 export function GradeBadge({ grade }: { grade: Grade }) {
-  if (grade === 'none') return <span className="badge">Unranked</span>;
-  return <span className={`badge ${grade}`}>{grade.toUpperCase()}</span>;
+  if (grade === 'none') return <span className="badge">{GRADE_LABEL.none}</span>;
+  return <span className={`badge ${grade}`}>{GRADE_LABEL[grade]}</span>;
 }
 
 export function Progress({ value, label }: { value: number; label?: string }) {

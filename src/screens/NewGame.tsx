@@ -8,7 +8,7 @@ export function NewGame() {
   const { startNewGame, param, go } = useGame();
   const [name, setName] = useState('');
   return (
-    <Shell title="New investigator" kicker="Bureau registration">
+    <Shell title="חוקר חדש" kicker="רישום ללשכה">
       <div className="panel" style={{ maxWidth: 560 }}>
         <form
           className="col"
@@ -21,7 +21,7 @@ export function NewGame() {
           }}
         >
           <label htmlFor="pname">
-            <b>What should the bureau call you?</b>
+            <b>איך הלשכה תקרא לכם?</b>
           </label>
           <input
             id="pname"
@@ -30,14 +30,14 @@ export function NewGame() {
             maxLength={24}
             autoFocus
             autoComplete="nickname"
-            placeholder="Detective name"
+            placeholder="שם הבלש"
             onChange={(e) => setName(e.target.value)}
           />
           <p className="small muted" style={{ margin: 0 }}>
-            Your name is stored only in this browser.
+            השם נשמר רק בדפדפן הזה.
           </p>
           <button className="btn primary" type="submit">
-            <UserPlus size={18} /> Begin career
+            <UserPlus size={18} /> תחילת הקריירה
           </button>
         </form>
       </div>
@@ -48,28 +48,28 @@ export function NewGame() {
 const STEPS = [
   {
     icon: Briefcase,
-    title: 'Welcome to the Bureau',
-    body: 'You are a new investigator at the International Bureau of Digital Investigation. Each mission is a case with a story, evidence and a set of investigation tasks.',
+    title: 'ברוכים הבאים ללשכה',
+    body: 'אתם חוקרים חדשים בלשכה הבינלאומית לחקירות דיגיטליות. כל משימה היא תיק עם סיפור, ראיות וסדרת משימות חקירה.',
   },
   {
     icon: Database,
-    title: 'Examine the evidence',
-    body: 'Open evidence in the Evidence Center. Zoom into photographs to activate the scanner and discover hidden details. Read documents, inspect metadata and mark important items as relevant ★.',
+    title: 'בחינת הראיות',
+    body: 'פתחו ראיות במרכז הראיות. הגדילו תצלומים כדי להפעיל את הסורק ולגלות פרטים נסתרים. קראו מסמכים, בדקו מטא-דאטה וסמנו פריטים חשובים כרלוונטיים ★.',
   },
   {
     icon: Globe2,
-    title: 'Use the world map',
-    body: 'Identify countries and drop pins on the interactive map. Drag to pan, and scroll, pinch or use the + / − buttons to zoom. Names are hidden during identification tasks.',
+    title: 'שימוש במפת העולם',
+    body: 'זהו מדינות ונעצו סיכות במפה האינטראקטיבית. גררו כדי להזיז את המפה, וגללו, צבטו או השתמשו בכפתורי + / − כדי לשנות את הגודל. בזמן משימות זיהוי השמות מוסתרים.',
   },
   {
     icon: ListOrdered,
-    title: 'Reconstruct and connect',
-    body: 'Put events in order on the Timeline. On the Deduction Board, tap one card and then another to pin a string between related clues. Eliminate theories the evidence contradicts.',
+    title: 'שחזור וחיבור',
+    body: 'סדרו אירועים על ציר הזמן. בלוח ההיסק, הקישו על כרטיס אחד ואז על כרטיס אחר כדי למתוח חוט בין רמזים קשורים. פסלו תאוריות שהראיות סותרות.',
   },
   {
     icon: ClipboardCheck,
-    title: 'Submit your report',
-    body: 'Cite your supporting evidence and choose a conclusion. You are scored on correctness, evidence, reasoning, time and hints. Earn Bronze, Silver or Gold — and replay to improve.',
+    title: 'הגשת הדוח',
+    body: 'ציינו את הראיות התומכות ובחרו מסקנה. הניקוד נקבע לפי נכונות, ראיות, היסק, זמן ורמזים. השיגו ארד, כסף או זהב, ושחקו שוב כדי להשתפר.',
   },
 ];
 
@@ -83,11 +83,11 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
       <div className="panel tutorial-card rise" key={i}>
         <div className="row">
           <span className="kicker">
-            Training {i + 1} / {STEPS.length}
+            אימון {i + 1} / {STEPS.length}
           </span>
           <span className="spacer" />
           <button className="btn ghost small" onClick={onDone}>
-            <X size={16} /> Skip tutorial
+            <X size={16} /> דילוג על המדריך
           </button>
         </div>
         <div style={{ display: 'grid', placeItems: 'center', margin: '18px 0' }}>
@@ -109,7 +109,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
           </div>
           <span className="spacer" />
           <button className="btn" onClick={() => setI(i - 1)} disabled={i === 0}>
-            <ArrowLeft size={16} /> Back
+            <ArrowRight size={16} /> הקודם
           </button>
           <button
             className="btn primary"
@@ -121,11 +121,11 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
           >
             {last ? (
               <>
-                <Network size={16} /> Start investigating
+                <Network size={16} /> מתחילים לחקור
               </>
             ) : (
               <>
-                Next <ArrowRight size={16} />
+                הבא <ArrowLeft size={16} />
               </>
             )}
           </button>

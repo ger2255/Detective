@@ -240,7 +240,7 @@ export const ART: Record<string, () => string> = {
         <text x="6" y="134">15.5° S</text><text x="6" y="374">16.5° S</text>
         <text x="164" y="494">72° W</text><text x="404" y="494">71° W</text><text x="644" y="494">70° W</text>
       </g>
-      <g font-family="sans-serif" font-size="12" fill="#fff" font-weight="700"><text x="350" y="152">CHIVAY</text><text x="220" y="460">AREQUIPA</text><text x="560" y="330">PUNO</text></g>
+      <g font-family="sans-serif" font-size="12" fill="#fff" font-weight="700"><text x="350" y="152">צ׳יבאי</text><text x="220" y="460">ארקיפה</text><text x="560" y="330">פונו</text></g>
       <circle cx="560" cy="320" r="5" fill="#fff"/><circle cx="345" cy="160" r="5" fill="#fff"/>
       ${grainLayer}`,
     ),

@@ -9,13 +9,14 @@ import { formatDuration } from '../utils/geo-math';
 import { maxScore } from '../scoring/score';
 import type { Category } from '../game/types';
 import { Briefing } from './Workstation';
+import { DIFFICULTY_LABEL } from '../i18n';
 
 export const CATEGORY_LABEL: Record<Category, string> = {
-  forensics: 'Digital Forensics',
-  osint: 'OSINT',
-  explorer: 'World Explorer',
-  mystery: 'Mystery',
-  report: 'Final Report',
+  forensics: 'זיהוי פורנזי דיגיטלי',
+  osint: 'מודיעין גלוי (OSINT)',
+  explorer: 'סיור עולמי',
+  mystery: 'תעלומה',
+  report: 'דוח סופי',
 };
 
 export function Missions() {
@@ -23,11 +24,11 @@ export function Missions() {
   const [filter, setFilter] = useState<Category | 'all'>('all');
   const list = SCENARIOS.filter((s) => filter === 'all' || s.categories.includes(filter));
   return (
-    <Shell title="Select mission" kicker="Case archive">
-      <div className="ws-tabs" role="tablist" aria-label="Filter by category" style={{ flexWrap: 'wrap' }}>
+    <Shell title="בחירת משימה" kicker="ארכיון התיקים">
+      <div className="ws-tabs" role="tablist" aria-label="סינון לפי קטגוריה" style={{ flexWrap: 'wrap' }}>
         {(['all', 'forensics', 'osint', 'explorer', 'mystery'] as const).map((c) => (
           <button key={c} role="tab" className="ws-tab" aria-selected={filter === c} onClick={() => setFilter(c)}>
-            {c === 'all' ? 'All cases' : CATEGORY_LABEL[c]}
+            {c === 'all' ? 'כל התיקים' : CATEGORY_LABEL[c]}
           </button>
         ))}
       </div>
@@ -40,7 +41,7 @@ export function Missions() {
               <div className="mission-cover">
                 <img src={artUrl(s.coverArt)} alt="" loading="lazy" />
                 <span className="badge cyan mono case-no">{s.caseNumber}</span>
-                <span className="grade">{r ? <GradeBadge grade={r.bestGrade} /> : inProgress ? <span className="badge amber">In progress</span> : null}</span>
+                <span className="grade">{r ? <GradeBadge grade={r.bestGrade} /> : inProgress ? <span className="badge amber">בתהליך</span> : null}</span>
               </div>
               <div className="mission-body">
                 <h3>{s.title}</h3>
@@ -49,7 +50,7 @@ export function Missions() {
                     <MapPin size={14} /> {s.location}
                   </span>
                   <span className="row" style={{ gap: 4 }}>
-                    <Gauge size={14} /> {s.difficulty}
+                    <Gauge size={14} /> {DIFFICULTY_LABEL[s.difficulty]}
                   </span>
                 </div>
                 <p className="small" style={{ margin: 0 }}>
@@ -66,13 +67,13 @@ export function Missions() {
                 </div>
                 {r && (
                   <div className="small muted">
-                    Best: <b className="mono">{r.bestScore}</b> / {maxScore(s)} · {r.bestPercent}% · best time {formatDuration(r.bestTimeMs)}
+                    שיא: <b className="mono">{r.bestScore}</b> / {maxScore(s)} · {r.bestPercent}% · הזמן הטוב ביותר {formatDuration(r.bestTimeMs)}
                   </div>
                 )}
                 <span className="spacer" />
                 <button className="btn primary block" onClick={() => openCase(s.id)}>
                   {r ? <RotateCcw size={16} /> : inProgress ? <Play size={16} /> : <FolderOpen size={16} />}
-                  {r ? 'Replay case' : inProgress ? 'Continue case' : 'Open case file'}
+                  {r ? 'משחק חוזר בתיק' : inProgress ? 'המשך התיק' : 'פתיחת תיק החקירה'}
                 </button>
               </div>
             </article>
@@ -89,9 +90,9 @@ export function BriefingScreen() {
   const [confirm, setConfirm] = useState(false);
   if (!s) {
     return (
-      <Shell title="Case not found">
+      <Shell title="התיק לא נמצא">
         <button className="btn" onClick={() => go('missions')}>
-          Back to missions
+          חזרה למשימות
         </button>
       </Shell>
     );
@@ -111,9 +112,9 @@ export function BriefingScreen() {
         <div className="col" style={{ gap: 16 }}>
           <div className="panel">
             <div className="panel-title">
-              <Target size={16} /> Mission objectives
+              <Target size={16} /> יעדי המשימה
             </div>
-            <ol style={{ margin: 0, paddingLeft: '1.2em' }}>
+            <ol style={{ margin: 0, paddingInlineStart: '1.2em' }}>
               {s.objectives.map((o) => (
                 <li key={o} style={{ marginBottom: 6 }}>
                   {o}
@@ -123,32 +124,32 @@ export function BriefingScreen() {
           </div>
           <div className="panel">
             <div className="panel-title">
-              <Tag size={16} /> Case details
+              <Tag size={16} /> פרטי התיק
             </div>
             <div className="stat-grid">
               <div className="stat">
-                <b>{s.difficulty}</b>
-                <span>Difficulty</span>
+                <b>{DIFFICULTY_LABEL[s.difficulty]}</b>
+                <span>רמת קושי</span>
               </div>
               <div className="stat">
                 <b>{s.evidence.length}</b>
-                <span>Evidence</span>
+                <span>ראיות</span>
               </div>
               <div className="stat">
                 <b>{s.tasks.length + 1}</b>
-                <span>Tasks</span>
+                <span>משימות</span>
               </div>
               <div className="stat">
                 <b className="row" style={{ gap: 4 }}>
                   <Clock size={16} />
-                  {s.parMinutes}m
+                  {s.parMinutes} דק׳
                 </b>
-                <span>Par time</span>
+                <span>זמן יעד</span>
               </div>
             </div>
             {r && (
               <p className="small muted" style={{ margin: '12px 0 0' }}>
-                Closed {r.completions}× · best {r.bestScore} pts <GradeBadge grade={r.bestGrade} />
+                נסגר {r.completions} פעמים · שיא {r.bestScore} נק׳ <GradeBadge grade={r.bestGrade} />
               </p>
             )}
           </div>
@@ -156,15 +157,15 @@ export function BriefingScreen() {
             {inProgress ? (
               <>
                 <button className="btn primary block" onClick={() => beginCase(s.id)}>
-                  <Play size={18} /> Continue investigation
+                  <Play size={18} /> המשך החקירה
                 </button>
                 <button className="btn block" onClick={() => setConfirm(true)}>
-                  <RotateCcw size={18} /> Restart from scratch
+                  <RotateCcw size={18} /> התחלה מחדש מאפס
                 </button>
               </>
             ) : (
               <button className="btn primary block" onClick={() => beginCase(s.id, true)}>
-                <Play size={18} /> {r ? 'Replay investigation' : 'Begin investigation'}
+                <Play size={18} /> {r ? 'חקירה חוזרת' : 'תחילת החקירה'}
               </button>
             )}
           </div>
@@ -172,9 +173,9 @@ export function BriefingScreen() {
       </div>
       {confirm && (
         <ConfirmDialog
-          title="Restart this case?"
-          message={<p>Your current progress on this case (answers, hints and time) will be discarded.</p>}
-          confirmLabel="Restart"
+          title="להתחיל את התיק מחדש?"
+          message={<p>ההתקדמות הנוכחית שלכם בתיק (תשובות, רמזים וזמן) תימחק.</p>}
+          confirmLabel="התחלה מחדש"
           danger
           onCancel={() => setConfirm(false)}
           onConfirm={() => {

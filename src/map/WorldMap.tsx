@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo';
 import { Minus, Plus, Maximize2, Crosshair } from 'lucide-react';
-import { countries, type CountryFeature } from './geo';
+import { countries, countryName, type CountryFeature } from './geo';
 import type { LatLon } from '../game/types';
 import { formatLatLon } from '../utils/geo-math';
 
@@ -82,7 +82,7 @@ const CountryPaths = memo(function CountryPaths({
         if (highlight?.[f.id]) cls.push(highlight[f.id]);
         if (selected.includes(f.id)) cls.push('selected');
         if (hover === f.id) cls.push('hover');
-        return <path key={f.id} d={d} data-id={f.id} data-name={f.properties.name} className={cls.join(' ')} />;
+        return <path key={f.id} d={d} data-id={f.id} data-name={countryName(f.id)} className={cls.join(' ')} />;
       })}
     </g>
   );
@@ -99,7 +99,7 @@ export function WorldMap({
   focus,
   showNames = mode === 'explore',
   disabled,
-  ariaLabel = 'Interactive world map',
+  ariaLabel = 'מפת עולם אינטראקטיבית',
 }: WorldMapProps) {
   const features = useMemo(() => countries().map((f) => ({ f, d: pathGen(f) ?? '' })), []);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -230,7 +230,7 @@ export function WorldMap({
 
   const k = view.k;
   const markerR = 6 / k;
-  const hoverName = hover ? features.find((x) => x.f.id === hover)?.f.properties.name : null;
+  const hoverName = hover ? countryName(hover) : null;
   const pinXY = pin ? projection([pin.lon, pin.lat]) : null;
 
   return (
@@ -262,7 +262,7 @@ export function WorldMap({
               <g key={m.id} pointerEvents="none">
                 <circle cx={p[0]} cy={p[1]} r={markerR * 2.2} fill={color} opacity={0.25} />
                 <circle cx={p[0]} cy={p[1]} r={markerR} fill={color} stroke="#fff" strokeWidth={1.5 / k} />
-                <text x={p[0] + markerR * 1.6} y={p[1] - markerR * 1.2} fontSize={12 / k} fill="#e6eef8" stroke="#06101f" strokeWidth={3 / k} paintOrder="stroke">
+                <text direction="ltr" x={p[0] + markerR * 1.6} y={p[1] - markerR * 1.2} fontSize={12 / k} fill="#e6eef8" stroke="#06101f" strokeWidth={3 / k} paintOrder="stroke">
                   {m.label}
                 </text>
               </g>
@@ -277,13 +277,13 @@ export function WorldMap({
         </g>
       </svg>
       <div className="map-controls">
-        <button className="btn" onClick={() => zoomAt(1.5)} aria-label="Zoom in">
+        <button className="btn" onClick={() => zoomAt(1.5)} aria-label="הגדלה">
           <Plus size={18} />
         </button>
-        <button className="btn" onClick={() => zoomAt(1 / 1.5)} aria-label="Zoom out">
+        <button className="btn" onClick={() => zoomAt(1 / 1.5)} aria-label="הקטנה">
           <Minus size={18} />
         </button>
-        <button className="btn" onClick={() => apply(viewFor(focus))} aria-label="Reset view">
+        <button className="btn" onClick={() => apply(viewFor(focus))} aria-label="איפוס התצוגה">
           {focus ? <Crosshair size={18} /> : <Maximize2 size={18} />}
         </button>
       </div>
@@ -291,7 +291,7 @@ export function WorldMap({
         <span className="badge cyan mono">×{k.toFixed(1)}</span>
         {cursor && <span className="badge mono">{formatLatLon(cursor, 2)}</span>}
         {showNames && hoverName && <span className="badge">{hoverName}</span>}
-        {pin && <span className="badge red mono">Pin: {formatLatLon(pin, 3)}</span>}
+        {pin && <span className="badge red mono">סיכה: {formatLatLon(pin, 3)}</span>}
       </div>
     </div>
   );
