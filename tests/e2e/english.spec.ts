@@ -4,7 +4,6 @@ import { maxScore } from '../../src/scoring/score';
 import { newPlayer, noHorizontalOverflow, openModule, playCase, setTestLang, solveTask } from './helpers';
 
 const CREDIT_HE = 'נוצר ע"י גרשון רביד באמצעות Claude Code.';
-const CREDIT_EN = 'Created by Gershon Ravid using Claude Code.';
 
 test.describe('language toggle', () => {
   test.beforeEach(() => setTestLang('he'));
@@ -22,7 +21,7 @@ test.describe('language toggle', () => {
     await expect(html).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: 'DIGITAL DETECTIVE' })).toBeVisible();
     await expect(page.getByRole('button', { name: /start new game/i })).toBeVisible();
-    await expect(page.getByText(CREDIT_EN)).toBeVisible();
+    await expect(page.getByText(CREDIT_HE)).toBeVisible();
     await noHorizontalOverflow(page, 'title (en)');
 
     await page.reload();

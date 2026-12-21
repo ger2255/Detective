@@ -90,7 +90,9 @@ export function TitleScreen() {
         <div className="title-foot">
           {progress ? L(`ברוכים השבים, ${save.player!.name}.`, `Welcome back, ${save.player!.name}.`) : L('שחקן יחיד · עובד גם בלי חיבור לאינטרנט · ההתקדמות נשמרת אוטומטית', 'Single-player · Works offline · Progress saves automatically')}
         </div>
-        <footer className="credit">{L('נוצר ע"י גרשון רביד באמצעות Claude Code.', 'Created by Gershon Ravid using Claude Code.')}</footer>
+        <footer className="credit" lang="he" dir="rtl">
+          נוצר ע"י גרשון רביד באמצעות Claude Code.
+        </footer>
       </div>
       {confirm && (
         <ConfirmDialog
