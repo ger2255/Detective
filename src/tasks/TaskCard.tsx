@@ -279,6 +279,7 @@ function TaskInput({ task, draft, setDraft, disabled, solved }: { task: Task; dr
             <MapPin size={14} color="var(--red)" />
             {solved ? 'The green marker shows the exact location.' : 'Tap or click the map to drop the pin. Zoom in for precision — the pin can be moved by tapping again.'}
           </div>
+          {!disabled && <CoordinateEntry onPlace={(p) => setDraft(p)} />}
         </div>
       );
     case 'deduction': {
@@ -287,6 +288,7 @@ function TaskInput({ task, draft, setDraft, disabled, solved }: { task: Task; dr
       return (
         <div>
           <DeductionBoard nodes={task.nodes} links={links} onChange={(l) => setDraft(l)} locked={disabled} good={solved} />
+          {!disabled && <LinkForm nodes={task.nodes} links={links} onChange={(l) => setDraft(l)} />}
           <div className="board-links" aria-label="Connections">
             {links.length === 0 && <span className="small dim">No connections yet.</span>}
             {links.map((l) => (
@@ -336,6 +338,81 @@ function TaskInput({ task, draft, setDraft, disabled, solved }: { task: Task; dr
       );
     }
   }
+}
+
+/** Keyboard-friendly pin placement by typing decimal coordinates. */
+function CoordinateEntry({ onPlace }: { onPlace: (p: LatLon) => void }) {
+  const [lat, setLat] = useState('');
+  const [lon, setLon] = useState('');
+  const la = Number(lat);
+  const lo = Number(lon);
+  const valid = lat.trim() !== '' && lon.trim() !== '' && Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
+  return (
+    <form
+      className="row small"
+      style={{ marginTop: 10 }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) {
+          sound.play('click');
+          onPlace({ lat: la, lon: lo });
+        }
+      }}
+    >
+      <span className="dim">Or enter coordinates (decimal, S and W negative):</span>
+      <input className="input" style={{ width: 120 }} inputMode="decimal" placeholder="Latitude" aria-label="Latitude" value={lat} onChange={(e) => setLat(e.target.value)} />
+      <input className="input" style={{ width: 120 }} inputMode="decimal" placeholder="Longitude" aria-label="Longitude" value={lon} onChange={(e) => setLon(e.target.value)} />
+      <button className="btn small" type="submit" disabled={!valid}>
+        <MapPin size={14} /> Place pin
+      </button>
+    </form>
+  );
+}
+
+/** Accessible alternative to tapping cards on the deduction board. */
+function LinkForm({ nodes, links, onChange }: { nodes: { id: string; label: string }[]; links: [string, string][]; onChange: (l: [string, string][]) => void }) {
+  const [a, setA] = useState('');
+  const [b, setB] = useState('');
+  const key = (x: string, y: string) => [x, y].sort().join('|');
+  const exists = links.some((l) => key(l[0], l[1]) === key(a, b));
+  return (
+    <form
+      className="row small"
+      style={{ marginTop: 10 }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (a && b && a !== b && !exists) {
+          sound.play('click');
+          onChange([...links, [a, b]]);
+          setA('');
+          setB('');
+        }
+      }}
+    >
+      <span className="dim">Or connect from a list:</span>
+      <select className="select" style={{ width: 'auto', flex: '1 1 160px' }} value={a} onChange={(e) => setA(e.target.value)} aria-label="First card">
+        <option value="">First card…</option>
+        {nodes.map((n) => (
+          <option key={n.id} value={n.id}>
+            {n.label}
+          </option>
+        ))}
+      </select>
+      <select className="select" style={{ width: 'auto', flex: '1 1 160px' }} value={b} onChange={(e) => setB(e.target.value)} aria-label="Second card">
+        <option value="">Second card…</option>
+        {nodes
+          .filter((n) => n.id !== a)
+          .map((n) => (
+            <option key={n.id} value={n.id}>
+              {n.label}
+            </option>
+          ))}
+      </select>
+      <button className="btn small" type="submit" disabled={!a || !b || a === b || exists}>
+        Connect
+      </button>
+    </form>
+  );
 }
 
 export function ChoiceInput({

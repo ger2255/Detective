@@ -165,7 +165,11 @@ export function WorldMap({
   }, [toSvg, zoomAt]);
 
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    svgRef.current?.setPointerCapture(e.pointerId);
+    try {
+      svgRef.current?.setPointerCapture(e.pointerId);
+    } catch {
+      /* synthetic pointer */
+    }
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 1) {
       gesture.current = { moved: 0, startDist: 0, startK: viewRef.current.k, target: e.target as Element, start: { x: e.clientX, y: e.clientY } };

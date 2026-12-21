@@ -136,10 +136,13 @@ export function Workstation() {
               const Icon = m.icon;
               const p = m.id === 'case' || m.id === 'evidence' || m.id === 'report' ? 0 : pending(m.id);
               return (
-                <button key={m.id} role="tab" aria-selected={module === m.id} className="ws-tab" onClick={() => switchTo(m.id)}>
+                <button key={m.id} role="tab" aria-selected={module === m.id} className="ws-tab" onClick={() => switchTo(m.id)} title={`${m.label} (shortcut ${i + 1})`}>
                   <Icon size={16} /> {m.label}
-                  {p > 0 && <span className="count">{p}</span>}
-                  <kbd>{i + 1}</kbd>
+                  {p > 0 && (
+                    <span className="count" aria-label={`${p} open tasks`}>
+                      {p}
+                    </span>
+                  )}
                 </button>
               );
             })}
