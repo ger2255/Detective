@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type Phaser from 'phaser';
 import type { Option } from '../game/types';
+import { L, isRtl } from '../i18n';
 
 type Link = [string, string];
 const key = (l: Link) => [...l].sort().join('|');
@@ -101,7 +102,7 @@ export function DeductionBoard({ nodes, links, onChange, locked, good }: BoardPr
           const c = this.add.container(0, 0).setName(n.id);
           const bg = this.add.graphics().setName('bg');
           const label = this.add
-            .text(0, 4, n.label, { fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#e6eef8', align: 'center', rtl: true, wordWrap: { width: 160 } })
+            .text(0, 4, n.label, { fontFamily: 'system-ui, sans-serif', fontSize: '14px', color: '#e6eef8', align: 'center', rtl: isRtl(), wordWrap: { width: 160 } })
             .setOrigin(0.5)
             .setName('label');
           const pin = this.add.circle(0, -30, 6, 0xff5c6c).setStrokeStyle(2, 0xffffff);
@@ -204,15 +205,15 @@ export function DeductionBoard({ nodes, links, onChange, locked, good }: BoardPr
 
   return (
     <div>
-      <div className="board" ref={host} role="application" aria-label="לוח ההיסק. הקישו על כרטיס ואז על כרטיס אחר כדי לחבר ביניהם.">
-        {!ready && <div className="muted" style={{ padding: 16 }}>טוען את הלוח…</div>}
+      <div className="board" ref={host} role="application" aria-label={L("לוח ההיסק. הקישו על כרטיס ואז על כרטיס אחר כדי לחבר ביניהם.", "Deduction board. Tap a card, then another card to connect them.")}>
+        {!ready && <div className="muted" style={{ padding: 16 }}>{L('טוען את הלוח…', 'Loading board…')}</div>}
       </div>
       <div className="small muted" style={{ marginTop: 8 }} aria-live="polite">
         {locked
-          ? 'הלוח נעול.'
+          ? L('הלוח נעול.', 'Board locked.')
           : selected
-            ? `נבחר "${name(selected)}". הקישו על כרטיס אחר כדי לחבר אליו (או הקישו עליו שוב כדי לבטל).`
-            : 'הקישו על כרטיס ואז על כרטיס אחר כדי למתוח ביניהם חוט. גררו כרטיסים כדי לסדר אותם מחדש.'}
+            ? L(`נבחר "${name(selected)}". הקישו על כרטיס אחר כדי לחבר אליו (או הקישו עליו שוב כדי לבטל).`, `Selected “${name(selected)}”. Tap another card to connect it (or tap it again to cancel).`)
+            : L('הקישו על כרטיס ואז על כרטיס אחר כדי למתוח ביניהם חוט. גררו כרטיסים כדי לסדר אותם מחדש.', 'Tap a card, then tap another card to pin a string between them. Drag cards to rearrange.')}
       </div>
     </div>
   );

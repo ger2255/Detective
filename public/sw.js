@@ -1,5 +1,5 @@
 // Digital Detective service worker: cache-first for the app shell so the game works offline.
-const CACHE = 'digital-detective-v2';
+const CACHE = 'digital-detective-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

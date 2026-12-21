@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { SCENARIOS } from '../../src/scenarios';
+import { SCENARIO_EDITIONS } from '../../src/scenarios';
 import { checkAnswer, solutionFor } from '../../src/game/check';
 import { countries, countryAt } from '../../src/map/geo';
 import { computeBreakdown, maxScore, taskPoints } from '../../src/scoring/score';
 import type { CaseSession, Task } from '../../src/game/types';
-import { COUNTRIES, CONTINENTS } from '../../src/scenarios/explorer/geo-data';
+import { GEO_EDITIONS } from '../../src/scenarios/explorer/geo-data';
+import { setLang } from '../../src/i18n';
+
+const SCENARIOS = SCENARIO_EDITIONS.he;
+const { COUNTRIES, CONTINENTS } = GEO_EDITIONS.he;
 import { buildExplorerMission } from '../../src/scenarios/explorer/missions';
 
 const atlasIds = new Set(countries().map((f) => f.id));
@@ -43,7 +47,9 @@ function referencedIds(t: Task): { ok: boolean; why: string } {
   return { ok: true, why: '' };
 }
 
-describe.each(SCENARIOS.map((s) => [s.id, s] as const))('scenario %s', (_id, s) => {
+const BOTH = (['he', 'en'] as const).flatMap((lang) => SCENARIO_EDITIONS[lang].map((s) => [`${s.id} (${lang})`, s] as const));
+
+describe.each(BOTH)('scenario %s', (_id, s) => {
   it('meets the content requirements', () => {
     expect(s.intro.length).toBeGreaterThan(0);
     expect(s.objectives.length).toBeGreaterThan(0);
@@ -145,5 +151,45 @@ describe('World Explorer data', () => {
         }
       }
     }
+  });
+});
+
+/** The two language editions must differ only in wording. */
+const shape = (s: (typeof SCENARIOS)[number]) =>
+  JSON.stringify({
+    id: s.id,
+    region: s.region,
+    difficulty: s.difficulty,
+    categories: s.categories,
+    evidence: s.evidence.map((e) => [e.id, e.kind, e.art, e.hotspots?.map((h) => [h.id, h.x, h.y, h.r])]),
+    tasks: s.tasks.map((t) => {
+      const { title: _t, prompt: _p, hints, explanation: _e, ...rest } = t as Task & { [k: string]: unknown };
+      const strip = (v: unknown): unknown =>
+        Array.isArray(v) ? v.map(strip) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !['label', 'text', 'title', 'detail', 'description', 'feedback', 'why', 'name', 'key', 'source', 'value'].includes(k)).map(([k, x]) => [k, strip(x)])) : v;
+      return [strip(rest), hints.length];
+    }),
+  });
+
+describe('language editions', () => {
+  it('Hebrew and English scenarios share ids, structure and answers', () => {
+    expect(SCENARIO_EDITIONS.en.map((s) => s.id)).toEqual(SCENARIO_EDITIONS.he.map((s) => s.id));
+    SCENARIO_EDITIONS.he.forEach((he, i) => expect(shape(SCENARIO_EDITIONS.en[i]), he.id).toBe(shape(he)));
+  });
+
+  it('Hebrew and English explorer data share ids and coordinates', () => {
+    const key = (c: (typeof COUNTRIES)[number]) => [c.id, c.continent, c.capitalLat, c.capitalLon, c.mapOk].join('|');
+    expect(GEO_EDITIONS.en.COUNTRIES.map(key)).toEqual(GEO_EDITIONS.he.COUNTRIES.map(key));
+    expect(GEO_EDITIONS.en.CONTINENTS.map((c) => c.id)).toEqual(GEO_EDITIONS.he.CONTINENTS.map((c) => c.id));
+  });
+
+  it('explorer missions ask the same questions in both languages', () => {
+    const ids = (lang: 'he' | 'en') => {
+      setLang(lang);
+      return buildExplorerMission('Europe', 'seed-1').map((t) => JSON.stringify([t.id, t.type, 'correct' in t ? t.correct : null]));
+    };
+    const he = ids('he');
+    const en = ids('en');
+    setLang('he');
+    expect(en).toEqual(he);
   });
 });

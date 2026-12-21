@@ -6,6 +6,7 @@ import { computeBreakdown, earnedFor } from '../scoring/score';
 import { ACHIEVEMENTS, newlyUnlocked } from '../scoring/achievements';
 import { freshSave, loadSave, writeSave, clearSave } from '../storage/save';
 import { sound } from '../audio/sound';
+import { L, setLang } from '../i18n';
 
 export type Screen =
   | 'title'
@@ -74,6 +75,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const toastId = useRef(1);
   const saveRef = useRef(save);
   saveRef.current = save;
+  // Apply the interface language before any child renders, so every L() call below sees it.
+  setLang(save.settings.language);
 
   // Debounced autosave.
   useEffect(() => {
@@ -116,8 +119,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const now = Date.now();
     setSave((s) => ({ ...s, achievements: { ...s.achievements, ...Object.fromEntries(fresh.map((id) => [id, now])) } }));
     fresh.forEach((id) => {
-      const a = ACHIEVEMENTS.find((x) => x.id === id)!;
-      toast({ title: `הישג חדש: ${a.title}`, body: a.description, tone: 'achievement' });
+      const a = ACHIEVEMENTS().find((x) => x.id === id)!;
+      toast({ title: L(`הישג חדש: ${a.title}`, `Achievement unlocked: ${a.title}`), body: a.description, tone: 'achievement' });
     });
     sound.play('achievement');
   }, [save, toast]);
@@ -156,7 +159,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     (name: string) => {
       const fresh = freshSave();
       fresh.settings = saveRef.current.settings;
-      fresh.player = { name: name.trim() || 'בלש', createdAt: Date.now() };
+      fresh.player = { name: name.trim() || L('בלש', 'Detective'), createdAt: Date.now() };
       setSave(fresh);
       history.current = [];
       go('dashboard');
@@ -243,7 +246,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const submitAnswer = useCallback((caseId: string, taskId: string, answer: unknown): CheckResult => {
     const scenario = getScenario(caseId);
     const task = scenario?.tasks.find((t) => t.id === taskId);
-    if (!scenario || !task) return { correct: false, right: 0, total: 0, message: 'משימה לא מוכרת.' };
+    if (!scenario || !task) return { correct: false, right: 0, total: 0, message: L('משימה לא מוכרת.', 'Unknown task.') };
     const result = checkAnswer(task, answer);
     sound.play(result.correct ? 'correct' : 'wrong');
     setSave((s) => {

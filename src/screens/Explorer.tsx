@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Compass, ArrowLeft, RotateCcw, Trophy, Globe2 } from 'lucide-react';
+import { Compass, ArrowLeft, ArrowRight, RotateCcw, Trophy, Globe2 } from 'lucide-react';
 import { useGame } from '../game/GameContext';
 import { Shell } from '../components/Shell';
 import { Progress } from '../components/ui';
-import { CONTINENTS, COUNTRIES } from '../scenarios/explorer/geo-data';
+import { continents, countries } from '../scenarios/explorer/geo-data';
 import { buildExplorerMission, EXPLORER_POINTS_PER_TASK } from '../scenarios/explorer/missions';
 import type { Continent, TaskState } from '../game/types';
 import { TaskCard } from '../tasks/TaskCard';
@@ -12,41 +12,41 @@ import { earnedFor } from '../scoring/score';
 import { WorldMap } from '../map/WorldMap';
 import { sound } from '../audio/sound';
 import { gradeFor } from '../scoring/score';
-import { CONTINENT_LABEL, GRADE_LABEL } from '../i18n';
+import { L, CONTINENT_LABEL, GRADE_LABEL } from '../i18n';
 
 export function Explorer() {
   const { save } = useGame();
   const [active, setActive] = useState<{ continent: Continent; seed: string } | null>(null);
   if (active) return <ExplorerRun key={active.seed} continent={active.continent} seed={active.seed} onExit={() => setActive(null)} onAgain={() => setActive({ continent: active.continent, seed: `${active.continent}-${Date.now()}` })} />;
   return (
-    <Shell title="סיור עולמי" kicker="משימות שטח גאוגרפיות">
+    <Shell title={L("סיור עולמי", "World Explorer")} kicker={L("משימות שטח גאוגרפיות", "Geographical field missions")}>
       <p className="muted" style={{ maxWidth: 720 }}>
-        חדדו את הכישורים הגאוגרפיים שלכם בכל יבשת: זהו מדינות וערי בירה, הכירו נקודות ציון, התאימו קואורדינטות ואתרו מקומות במפה. כל משימה
-        שונה; שחקו שוב כדי לשפר את השיא שלכם.
+        {L('חדדו את הכישורים הגאוגרפיים שלכם בכל יבשת: זהו מדינות וערי בירה, הכירו נקודות ציון, התאימו קואורדינטות ואתרו מקומות במפה. כל משימה', 'Sharpen your geographical skills on each continent: identify countries and capitals, recognise landmarks, match coordinates and locate places on the map. Every mission is')}
+        {L('שונה; שחקו שוב כדי לשפר את השיא שלכם.', 'different — replay to improve your best score.')}
       </p>
       <div className="mission-grid">
-        {CONTINENTS.map((c) => {
+        {continents().map((c) => {
           const r = save.explorer[c.id];
-          const n = COUNTRIES.filter((x) => x.continent === c.id).length;
+          const n = countries().filter((x) => x.continent === c.id).length;
           return (
             <article className="mission" key={c.id}>
               <div style={{ padding: 10, paddingBottom: 0 }}>
-                <WorldMap mode="explore" focus={c.focus} showNames={false} ariaLabel={`סקירה של ${CONTINENT_LABEL[c.id]}`} />
+                <WorldMap mode="explore" focus={c.focus} showNames={false} ariaLabel={L(`סקירה של ${CONTINENT_LABEL[c.id]}`, `${c.id} overview`)} />
               </div>
               <div className="mission-body">
                 <h3>{CONTINENT_LABEL[c.id]}</h3>
                 <p className="small muted" style={{ margin: 0 }}>
-                  {c.blurb} {n} מדינות במאגר השטח.
+                  {L(<>{c.blurb} {n} מדינות במאגר השטח.</>, <>{c.blurb} {n} countries in the field database.</>)}
                 </p>
                 {r ? (
                   <div className="small">
-                    שיא <b className="mono">{r.best}</b> / {r.max} · שוחק {r.plays} פעמים
+                    {L(<>שיא <b className="mono">{r.best}</b> / {r.max} · שוחק {r.plays} פעמים</>, <>Best <b className="mono">{r.best}</b> / {r.max} · played {r.plays}×</>)}
                   </div>
                 ) : (
-                  <div className="small dim">עדיין לא נחקרה</div>
+                  <div className="small dim">{L('עדיין לא נחקרה', 'Not yet explored')}</div>
                 )}
                 <button className="btn primary block" onClick={() => setActive({ continent: c.id, seed: `${c.id}-${Date.now()}` })}>
-                  <Compass size={16} /> {r ? 'סיור נוסף' : 'התחלת המשימה'}
+                  <Compass size={16} /> {r ? L('סיור נוסף', 'Explore again') : L('התחלת המשימה', 'Start mission')}
                 </button>
               </div>
             </article>
@@ -86,24 +86,24 @@ function ExplorerRun({ continent, seed, onExit, onAgain }: { continent: Continen
     const pct = Math.round((score / max) * 100);
     const g = gradeFor(pct);
     return (
-      <Shell title={`${CONTINENT_LABEL[continent]}: המשימה הושלמה`} kicker="סיור עולמי" back={false}>
+      <Shell title={L(`${CONTINENT_LABEL[continent]}: המשימה הושלמה`, `${continent} — mission complete`)} kicker={L("סיור עולמי", "World Explorer")} back={false}>
         <div className="panel rise" style={{ maxWidth: 640 }}>
           <div className="row" style={{ gap: 18 }}>
-            <div className={`medal ${g}`}>{g === 'none' ? 'המשיכו\nלסייר' : GRADE_LABEL[g]}</div>
+            {L(<><div className={`medal ${g}`}>{g === 'none' ? 'המשיכו\nלסייר' : GRADE_LABEL[g]}</div></>, <><div className={`medal ${g}`}>{g === 'none' ? 'KEEP\nEXPLORING' : g.toUpperCase()}</div></>)}
             <div>
-              <div className="kicker">ניקוד השטח</div>
+              <div className="kicker">{L('ניקוד השטח', 'Field score')}</div>
               <div className="score-big">{score}</div>
               <div className="muted mono">
-                מתוך {max} · {pct}%
+                {L(<>מתוך {max} · {pct}%</>, <>of {max} · {pct}%</>)}
               </div>
             </div>
           </div>
           <div className="row" style={{ marginTop: 18 }}>
             <button className="btn primary" onClick={onAgain}>
-              <RotateCcw size={16} /> משימה חדשה ב{CONTINENT_LABEL[continent]}
+              {L(<><RotateCcw size={16} /> משימה חדשה ב{CONTINENT_LABEL[continent]}</>, <><RotateCcw size={16} /> New {continent} mission</>)}
             </button>
             <button className="btn" onClick={onExit}>
-              <Globe2 size={16} /> בחירת יבשת
+              <Globe2 size={16} /> {L('בחירת יבשת', 'Choose continent')}
             </button>
           </div>
         </div>
@@ -112,10 +112,10 @@ function ExplorerRun({ continent, seed, onExit, onAgain }: { continent: Continen
   }
 
   return (
-    <Shell title={`משימת שטח: ${CONTINENT_LABEL[continent]}`} kicker={`שאלה ${i + 1} מתוך ${tasks.length}`} back={false} actions={<span className="badge mono"><Trophy size={13} /> {score}</span>}>
+    <Shell title={L(`משימת שטח: ${CONTINENT_LABEL[continent]}`, `${continent} field mission`)} kicker={L(`שאלה ${i + 1} מתוך ${tasks.length}`, `Question ${i + 1} of ${tasks.length}`)} back={false} actions={<span className="badge mono"><Trophy size={13} /> {score}</span>}>
       <div style={{ maxWidth: 900 }}>
         <div style={{ marginBottom: 14 }}>
-          <Progress value={(i / tasks.length) * 100} label="התקדמות המשימה" />
+          <Progress value={(i / tasks.length) * 100} label={L("התקדמות המשימה", "Mission progress")} />
         </div>
         <TaskCard
           key={task.id}
@@ -142,17 +142,17 @@ function ExplorerRun({ continent, seed, onExit, onAgain }: { continent: Continen
         />
         <div className="row">
           <button className="btn ghost" onClick={onExit}>
-            נטישת המשימה
+            {L('נטישת המשימה', 'Abandon mission')}
           </button>
           <span className="spacer" />
           {st.status !== 'open' &&
             (i < tasks.length - 1 ? (
               <button className="btn primary" onClick={() => setI(i + 1)}>
-                השאלה הבאה <ArrowLeft size={16} />
+                {L(<>השאלה הבאה <ArrowLeft size={16} /></>, <>Next question <ArrowRight size={16} /></>)}
               </button>
             ) : (
               <button className="btn primary" onClick={finish}>
-                סיום המשימה <Trophy size={16} />
+                {L('סיום המשימה', 'Finish mission')} <Trophy size={16} />
               </button>
             ))}
         </div>

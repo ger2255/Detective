@@ -242,6 +242,8 @@ export interface Settings {
   sfx: boolean;
   reducedMotion: boolean;
   textSize: 'normal' | 'large';
+  /** Interface language. */
+  language: 'he' | 'en';
 }
 
 export interface Stats {

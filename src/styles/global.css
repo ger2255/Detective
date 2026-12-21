@@ -1815,3 +1815,51 @@ html[data-motion='reduced'] *::after {
   unicode-bidi: plaintext;
   text-align: right;
 }
+
+/* Left-to-right (English) counterparts of the direction-specific rules above. */
+[dir='ltr'] .select {
+  background-position: right 12px center;
+}
+[dir='ltr'] .toggle[aria-checked='true']::after {
+  transform: translateX(22px);
+}
+[dir='ltr'] .tl-text small,
+[dir='ltr'] .log-row span,
+[dir='ltr'] .option .small {
+  text-align: left;
+}
+
+/* Language toggle on the title screen and the credit line at its foot. */
+.lang-toggle {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  z-index: 2;
+}
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  padding-inline-start: 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: rgba(11, 20, 36, 0.8);
+  color: var(--text-3);
+}
+.lang-switch .btn {
+  min-height: 32px;
+  border-radius: 999px;
+  padding: 0 12px;
+}
+.lang-switch .btn[aria-pressed='true'] {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: var(--text);
+}
+.credit {
+  margin-top: 28px;
+  font-size: 0.8rem;
+  color: var(--text-2);
+  text-align: center;
+}

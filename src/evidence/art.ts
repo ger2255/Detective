@@ -1,6 +1,8 @@
 // Original stylised SVG illustrations used as in-game "photographs".
 // Each returns a complete 800x500 SVG document string, usable as <img src> (React) and as a Phaser texture.
 
+import { L, getLang } from '../i18n';
+
 const W = 800;
 const H = 500;
 
@@ -240,7 +242,7 @@ export const ART: Record<string, () => string> = {
         <text x="6" y="134">15.5° S</text><text x="6" y="374">16.5° S</text>
         <text x="164" y="494">72° W</text><text x="404" y="494">71° W</text><text x="644" y="494">70° W</text>
       </g>
-      <g font-family="sans-serif" font-size="12" fill="#fff" font-weight="700"><text x="350" y="152">צ׳יבאי</text><text x="220" y="460">ארקיפה</text><text x="560" y="330">פונו</text></g>
+      <g font-family="sans-serif" font-size="12" fill="#fff" font-weight="700"><text x="350" y="152">${L('צ׳יבאי', 'CHIVAY')}</text><text x="220" y="460">${L('ארקיפה', 'AREQUIPA')}</text><text x="560" y="330">${L('פונו', 'PUNO')}</text></g>
       <circle cx="560" cy="320" r="5" fill="#fff"/><circle cx="345" cy="160" r="5" fill="#fff"/>
       ${grainLayer}`,
     ),
@@ -361,11 +363,13 @@ export const ART: Record<string, () => string> = {
 const urlCache = new Map<string, string>();
 
 export function artUrl(id: string): string {
-  if (!urlCache.has(id)) {
+  // Some illustrations carry labels, so the cache is per language.
+  const key = `${getLang()}:${id}`;
+  if (!urlCache.has(key)) {
     const svg = (ART[id] ?? ART.inbox)();
-    urlCache.set(id, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+    urlCache.set(key, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
   }
-  return urlCache.get(id)!;
+  return urlCache.get(key)!;
 }
 
 export const ART_SIZE = { w: W, h: H };

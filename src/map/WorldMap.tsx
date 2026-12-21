@@ -4,6 +4,7 @@ import { Minus, Plus, Maximize2, Crosshair } from 'lucide-react';
 import { countries, countryName, type CountryFeature } from './geo';
 import type { LatLon } from '../game/types';
 import { formatLatLon } from '../utils/geo-math';
+import { L } from '../i18n';
 
 const W = 960;
 const H = 500;
@@ -99,7 +100,7 @@ export function WorldMap({
   focus,
   showNames = mode === 'explore',
   disabled,
-  ariaLabel = 'מפת עולם אינטראקטיבית',
+  ariaLabel = L('מפת עולם אינטראקטיבית', 'Interactive world map'),
 }: WorldMapProps) {
   const features = useMemo(() => countries().map((f) => ({ f, d: pathGen(f) ?? '' })), []);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -277,13 +278,13 @@ export function WorldMap({
         </g>
       </svg>
       <div className="map-controls">
-        <button className="btn" onClick={() => zoomAt(1.5)} aria-label="הגדלה">
+        <button className="btn" onClick={() => zoomAt(1.5)} aria-label={L("הגדלה", "Zoom in")}>
           <Plus size={18} />
         </button>
-        <button className="btn" onClick={() => zoomAt(1 / 1.5)} aria-label="הקטנה">
+        <button className="btn" onClick={() => zoomAt(1 / 1.5)} aria-label={L("הקטנה", "Zoom out")}>
           <Minus size={18} />
         </button>
-        <button className="btn" onClick={() => apply(viewFor(focus))} aria-label="איפוס התצוגה">
+        <button className="btn" onClick={() => apply(viewFor(focus))} aria-label={L("איפוס התצוגה", "Reset view")}>
           {focus ? <Crosshair size={18} /> : <Maximize2 size={18} />}
         </button>
       </div>
@@ -291,7 +292,7 @@ export function WorldMap({
         <span className="badge cyan mono">×{k.toFixed(1)}</span>
         {cursor && <span className="badge mono">{formatLatLon(cursor, 2)}</span>}
         {showNames && hoverName && <span className="badge">{hoverName}</span>}
-        {pin && <span className="badge red mono">סיכה: {formatLatLon(pin, 3)}</span>}
+        {L(<>{pin && <span className="badge red mono">סיכה: {formatLatLon(pin, 3)}</span>}</>, <>{pin && <span className="badge red mono">Pin: {formatLatLon(pin, 3)}</span>}</>)}
       </div>
     </div>
   );

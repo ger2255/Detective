@@ -1,5 +1,6 @@
 import type { LatLon, Task } from './types';
 import { haversineKm } from '../utils/geo-math';
+import { L } from '../i18n';
 
 export interface CheckResult {
   correct: boolean;
@@ -22,22 +23,25 @@ export function checkAnswer(task: Task, answer: unknown): CheckResult {
       const right = sel.filter((s) => correct.includes(s)).length;
       const wrongPicks = sel.length - right;
       const ok = sameSet(sel, correct);
-      let message = ok ? 'נכון.' : 'לא בדיוק.';
+      let message = ok ? L('נכון.', 'Correct.') : L('לא בדיוק.', 'Not quite.');
       if (!ok && correct.length > 1) {
-        message = `${right} מתוך ${correct.length} נכונות${wrongPicks ? `, ${wrongPicks === 1 ? 'בחירה שגויה אחת' : `${wrongPicks} בחירות שגויות`}` : ''}.`;
+        message = L(
+        `${right} מתוך ${correct.length} נכונות${wrongPicks ? `, ${wrongPicks === 1 ? 'בחירה שגויה אחת' : `${wrongPicks} בחירות שגויות`}` : ''}.`,
+        `${right} of ${correct.length} correct${wrongPicks ? `, ${wrongPicks} incorrect selection${wrongPicks > 1 ? 's' : ''}` : ''}.`,
+      );
       }
       return { correct: ok, right, total: correct.length, message };
     }
     case 'mapPin': {
       const p = answer as LatLon | undefined;
-      if (!p) return { correct: false, right: 0, total: 1, message: 'נעצו קודם סיכה במפה.' };
+      if (!p) return { correct: false, right: 0, total: 1, message: L('נעצו קודם סיכה במפה.', 'Drop a pin on the map first.') };
       const d = haversineKm(p, task.target);
       const ok = d <= task.radiusKm;
       return {
         correct: ok,
         right: ok ? 1 : 0,
         total: 1,
-        message: ok ? `נכון: ${Math.round(d)} ק״מ מהיעד.` : `הסיכה שלכם במרחק של כ-${Math.round(d)} ק״מ. היא צריכה להיות ברדיוס של ${task.radiusKm} ק״מ.`,
+        message: ok ? L(`נכון: ${Math.round(d)} ק״מ מהיעד.`, `Correct — ${Math.round(d)} km from the target.`) : L(`הסיכה שלכם במרחק של כ-${Math.round(d)} ק״מ. היא צריכה להיות ברדיוס של ${task.radiusKm} ק״מ.`, `Your pin is about ${Math.round(d)} km away. Needs to be within ${task.radiusKm} km.`),
       };
     }
     case 'match': {
@@ -45,13 +49,13 @@ export function checkAnswer(task: Task, answer: unknown): CheckResult {
       const keys = Object.keys(task.pairs);
       const right = keys.filter((k) => a[k] === task.pairs[k]).length;
       const ok = right === keys.length;
-      return { correct: ok, right, total: keys.length, message: ok ? 'כל הזוגות נכונים.' : `${right} מתוך ${keys.length} זוגות נכונים.` };
+      return { correct: ok, right, total: keys.length, message: ok ? L('כל הזוגות נכונים.', 'All pairs correct.') : L(`${right} מתוך ${keys.length} זוגות נכונים.`, `${right} of ${keys.length} pairs correct.`) };
     }
     case 'timeline': {
       const order = (answer as string[]) ?? [];
       const right = task.order.filter((id, i) => order[i] === id).length;
       const ok = right === task.order.length;
-      return { correct: ok, right, total: task.order.length, message: ok ? 'ציר הזמן שוחזר.' : `${right} מתוך ${task.order.length} אירועים נמצאים במקום הנכון.` };
+      return { correct: ok, right, total: task.order.length, message: ok ? L('ציר הזמן שוחזר.', 'Timeline reconstructed.') : L(`${right} מתוך ${task.order.length} אירועים נמצאים במקום הנכון.`, `${right} of ${task.order.length} events are in the right position.`) };
     }
     case 'deduction': {
       const links = ((answer as [string, string][]) ?? []).map(linkKey);
@@ -63,7 +67,12 @@ export function checkAnswer(task: Task, answer: unknown): CheckResult {
         correct: ok,
         right,
         total: req.length,
-        message: ok ? 'כל החיבורים מחזיקים.' : `נמצאו ${right} מתוך ${req.length} החיבורים הנדרשים${extra ? `, ${extra === 1 ? 'חיבור אחד לא נתמך' : `${extra} חיבורים לא נתמכים`}` : ''}.`,
+        message: ok
+        ? L('כל החיבורים מחזיקים.', 'Every connection holds up.')
+        : L(
+            `נמצאו ${right} מתוך ${req.length} החיבורים הנדרשים${extra ? `, ${extra === 1 ? 'חיבור אחד לא נתמך' : `${extra} חיבורים לא נתמכים`}` : ''}.`,
+            `${right} of ${req.length} required connections found${extra ? `, ${extra} unsupported connection${extra > 1 ? 's' : ''}` : ''}.`,
+          ),
       };
     }
     case 'elimination': {
@@ -77,10 +86,10 @@ export function checkAnswer(task: Task, answer: unknown): CheckResult {
         right,
         total: shouldGo.length,
         message: ok
-          ? 'נשארה רק התאוריה הנתמכת.'
+          ? L('נשארה רק התאוריה הנתמכת.', 'Only the supported theory remains.')
           : keptWrongly
-            ? 'פסלתם תאוריה שהראיות תומכות בה.'
-            : `נפסלו ${right} מתוך ${shouldGo.length} התאוריות השגויות.`,
+            ? L('פסלתם תאוריה שהראיות תומכות בה.', 'You eliminated a theory the evidence supports.')
+            : L(`נפסלו ${right} מתוך ${shouldGo.length} התאוריות השגויות.`, `${right} of ${shouldGo.length} false theories eliminated.`),
       };
     }
   }

@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sfx: true,
   reducedMotion: false,
   textSize: 'normal',
+  language: 'he',
 };
 
 export const EMPTY_STATS: Stats = {

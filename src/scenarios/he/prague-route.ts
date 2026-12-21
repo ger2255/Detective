@@ -1,4 +1,4 @@
-import type { Scenario } from '../game/types';
+import type { Scenario } from '../../game/types';
 
 export const pragueRoute: Scenario = {
   id: 'prague-route',

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  ArrowLeft,
   Briefcase,
   Database,
   Microscope,
@@ -30,17 +31,17 @@ import { ConfirmDialog, Logo, Modal, Progress } from '../components/ui';
 import { formatDuration } from '../utils/geo-math';
 import { maxScore } from '../scoring/score';
 import { sound } from '../audio/sound';
-import { DIFFICULTY_LABEL } from '../i18n';
+import { L, isRtl, DIFFICULTY_LABEL } from '../i18n';
 
-const MODULES: { id: ModuleId; label: string; short: string; icon: typeof Briefcase }[] = [
-  { id: 'case', label: 'תיק החקירה', short: 'תיק', icon: Briefcase },
-  { id: 'evidence', label: 'מרכז הראיות', short: 'ראיות', icon: Database },
-  { id: 'analysis', label: 'ניתוח', short: 'ניתוח', icon: Microscope },
-  { id: 'map', label: 'מפת העולם', short: 'מפה', icon: Globe2 },
-  { id: 'timeline', label: 'ציר הזמן', short: 'ציר זמן', icon: ListOrdered },
-  { id: 'board', label: 'לוח ההיסק', short: 'לוח', icon: Network },
-  { id: 'report', label: 'דוח סופי', short: 'דוח', icon: ClipboardCheck },
-];
+const MODULES = (): { id: ModuleId; label: string; short: string; icon: typeof Briefcase }[] => ([
+  { id: 'case', label: L('תיק החקירה', 'Case File'), short: L('תיק', 'Case'), icon: Briefcase },
+  { id: 'evidence', label: L('מרכז הראיות', 'Evidence Center'), short: L('ראיות', 'Evidence'), icon: Database },
+  { id: 'analysis', label: L('ניתוח', 'Analysis'), short: L('ניתוח', 'Analysis'), icon: Microscope },
+  { id: 'map', label: L('מפת העולם', 'World Map'), short: L('מפה', 'Map'), icon: Globe2 },
+  { id: 'timeline', label: L('ציר הזמן', 'Timeline'), short: L('ציר זמן', 'Timeline'), icon: ListOrdered },
+  { id: 'board', label: L('לוח ההיסק', 'Deduction Board'), short: L('לוח', 'Board'), icon: Network },
+  { id: 'report', label: L('דוח סופי', 'Final Report'), short: L('דוח', 'Report'), icon: ClipboardCheck },
+]);
 
 export function Workstation() {
   const { param, save, go, updateSession, tick } = useGame();
@@ -76,7 +77,7 @@ export function Workstation() {
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [role="dialog"]') || e.ctrlKey || e.metaKey || e.altKey) return;
       const n = Number(e.key);
-      if (n >= 1 && n <= MODULES.length) switchTo(MODULES[n - 1].id);
+      if (n >= 1 && n <= MODULES().length) switchTo(MODULES()[n - 1].id);
       // e.code is the physical key, so the shortcuts also work with a Hebrew keyboard layout.
       else if (e.code === 'KeyE') switchTo('evidence');
       else if (e.code === 'KeyM') switchTo('map');
@@ -89,9 +90,9 @@ export function Workstation() {
   if (!scenario) {
     return (
       <div className="page">
-        <p>התיק לא נמצא.</p>
+        <p>{L('התיק לא נמצא.', 'Case not found.')}</p>
         <button className="btn" onClick={() => go('missions')}>
-          חזרה למשימות
+          {L('חזרה למשימות', 'Back to missions')}
         </button>
       </div>
     );
@@ -111,15 +112,15 @@ export function Workstation() {
   return (
     <div className="app">
       <header className="topbar">
-        <button className="btn ghost icon-btn" onClick={() => go('dashboard')} aria-label="יציאה ללוח הבקרה" title="יציאה ללוח הבקרה (ההתקדמות נשמרת)">
-          <ArrowRight size={20} />
+        <button className="btn ghost icon-btn" onClick={() => go('dashboard')} aria-label={L("יציאה ללוח הבקרה", "Exit to dashboard")} title={L("יציאה ללוח הבקרה (ההתקדמות נשמרת)", "Exit to dashboard (progress is saved)")}>
+          {isRtl() ? <ArrowRight size={20} /> : <ArrowLeft size={20} />}
         </button>
         <Logo size={28} />
         <div className="case-header" style={{ flex: 1 }}>
           <span className="badge cyan mono hide-mobile">{scenario.caseNumber}</span>
           <h2 style={{ overflowWrap: 'anywhere' }}>{scenario.title}</h2>
         </div>
-        <span className="timer row" style={{ gap: 6 }} aria-label="זמן שחלף">
+        <span className="timer row" style={{ gap: 6 }} aria-label={L("זמן שחלף", "Elapsed time")}>
           <Timer size={16} /> {formatDuration(session.elapsedMs)}
         </span>
         <span className="badge mono hide-mobile">
@@ -133,15 +134,15 @@ export function Workstation() {
         </aside>
 
         <main className="ws-main">
-          <nav className="ws-tabs" role="tablist" aria-label="מודולי עמדת החקירה">
-            {MODULES.map((m, i) => {
+          <nav className="ws-tabs" role="tablist" aria-label={L("מודולי עמדת החקירה", "Workstation modules")}>
+            {MODULES().map((m, i) => {
               const Icon = m.icon;
               const p = m.id === 'case' || m.id === 'evidence' || m.id === 'report' ? 0 : pending(m.id);
               return (
-                <button key={m.id} role="tab" aria-selected={module === m.id} className="ws-tab" onClick={() => switchTo(m.id)} title={`${m.label} (קיצור ${i + 1})`}>
+                <button key={m.id} role="tab" aria-selected={module === m.id} className="ws-tab" onClick={() => switchTo(m.id)} title={L(`${m.label} (קיצור ${i + 1})`, `${m.label} (shortcut ${i + 1})`)}>
                   <Icon size={16} /> {m.label}
                   {p > 0 && (
-                    <span className="count" aria-label={`${p} משימות פתוחות`}>
+                    <span className="count" aria-label={L(`${p} משימות פתוחות`, `${p} open tasks`)}>
                       {p}
                     </span>
                   )}
@@ -159,24 +160,24 @@ export function Workstation() {
                 <Briefing scenario={scenario} />
                 <div className="panel">
                   <div className="panel-title">
-                    <Target size={16} /> התקדמות החקירה
+                    <Target size={16} /> {L('התקדמות החקירה', 'Investigation progress')}
                   </div>
-                  <Progress value={(resolved / scenario.tasks.length) * 100} label="משימות שנפתרו" />
+                  <Progress value={(resolved / scenario.tasks.length) * 100} label={L("משימות שנפתרו", "Tasks resolved")} />
                   <div className="row small muted" style={{ marginTop: 8 }}>
                     <span>
-                      {resolved} / {scenario.tasks.length} משימות נפתרו
+                      {L(<>{resolved} / {scenario.tasks.length} משימות נפתרו</>, <>{resolved} / {scenario.tasks.length} tasks resolved</>)}
                     </span>
                     <span className="spacer" />
                     <span>
-                      {earned} נק׳ נצברו · {hints === 1 ? 'רמז אחד' : `${hints} רמזים`}
+                      {L(<>{earned} נק׳ נצברו · {hints === 1 ? 'רמז אחד' : `${hints} רמזים`}</>, <>{earned} pts earned · {hints} hint{hints === 1 ? '' : 's'}</>)}
                     </span>
                   </div>
                   <div className="row" style={{ marginTop: 14 }}>
                     <button className="btn primary" onClick={() => switchTo('evidence')}>
-                      <Database size={16} /> בחינת הראיות
+                      <Database size={16} /> {L('בחינת הראיות', 'Examine the evidence')}
                     </button>
                     <button className="btn" onClick={() => switchTo('report')}>
-                      <ClipboardCheck size={16} /> דוח סופי
+                      <ClipboardCheck size={16} /> {L('דוח סופי', 'Final report')}
                     </button>
                   </div>
                 </div>
@@ -186,7 +187,7 @@ export function Workstation() {
             {module === 'evidence' && <EvidenceCenter scenario={scenario} openId={evOpen} setOpenId={setEvOpen} />}
 
             {(module === 'analysis' || module === 'timeline') && (
-              <TaskModule scenario={scenario} tasks={tasksBy(module)} openEvidence={openEvidence} empty="אין בתיק הזה משימות מהסוג הזה." />
+              <TaskModule scenario={scenario} tasks={tasksBy(module)} openEvidence={openEvidence} empty={L("אין בתיק הזה משימות מהסוג הזה.", "No tasks of this type in this case.")} />
             )}
 
             {module === 'map' && (
@@ -194,9 +195,9 @@ export function Workstation() {
                 <TaskModule scenario={scenario} tasks={tasksBy('map')} openEvidence={openEvidence} empty="" />
                 <div className="panel">
                   <div className="panel-title">
-                    <Globe2 size={16} /> מפה לסיור חופשי
+                    <Globe2 size={16} /> {L('מפה לסיור חופשי', 'Free exploration map')}
                   </div>
-                  <p className="small muted">רחפו או הקישו כדי לסייר. כאן מוצגים שמות המדינות, אבל לא בזמן משימות זיהוי.</p>
+                  <p className="small muted">{L('רחפו או הקישו כדי לסייר. כאן מוצגים שמות המדינות, אבל לא בזמן משימות זיהוי.', 'Hover or tap to explore. Country names are shown here, but not during identification tasks.')}</p>
                   <WorldMap mode="explore" markers={[{ id: 'case', ...scenario.coords, label: scenario.location, tone: 'cyan' }]} showNames />
                 </div>
               </>
@@ -216,7 +217,7 @@ export function Workstation() {
         <aside className="ws-col ws-right">
           <div className="panel">
             <div className="panel-title">
-              <Database size={16} /> גישה מהירה לראיות
+              <Database size={16} /> {L('גישה מהירה לראיות', 'Quick evidence')}
             </div>
             <div className="ev-list">
               {scenario.evidence.map((ev) => (
@@ -226,31 +227,31 @@ export function Workstation() {
           </div>
           <div className="panel">
             <div className="panel-title">
-              <Trophy size={16} /> ניקוד
+              <Trophy size={16} /> {L('ניקוד', 'Score')}
             </div>
             <div className="stat-grid">
               <div className="stat">
                 <b>{earned}</b>
-                <span>נקודות</span>
+                <span>{L('נקודות', 'Points')}</span>
               </div>
               <div className="stat">
                 <b>{maxScore(scenario)}</b>
-                <span>מקסימום</span>
+                <span>{L('מקסימום', 'Max')}</span>
               </div>
               <div className="stat">
                 <b>{hints}</b>
-                <span>רמזים</span>
+                <span>{L('רמזים', 'Hints')}</span>
               </div>
             </div>
             <p className="small dim" style={{ margin: '10px 0 0' }}>
-              קיצורים: 1–7 מודולים · E ראיות · M מפה · R דוח · Esc סגירה
+              {L('קיצורים: 1–7 מודולים · E ראיות · M מפה · R דוח · Esc סגירה', 'Shortcuts: 1–7 modules · E evidence · M map · R report · Esc close')}
             </p>
           </div>
         </aside>
       </div>
 
-      <nav className="ws-bottom" role="tablist" aria-label="מודולי עמדת החקירה">
-        {MODULES.map((m) => {
+      <nav className="ws-bottom" role="tablist" aria-label={L("מודולי עמדת החקירה", "Workstation modules")}>
+        {MODULES().map((m) => {
           const Icon = m.icon;
           return (
             <button key={m.id} role="tab" aria-selected={module === m.id} onClick={() => switchTo(m.id)}>
@@ -281,14 +282,14 @@ function EvidenceModal({ scenario, id, onClose }: { scenario: Scenario; id: stri
       title={ev.title}
       onClose={onClose}
       wide
-      icon={<span className="badge">{KIND_LABEL[ev.kind]}</span>}
+      icon={<span className="badge">{KIND_LABEL()[ev.kind]}</span>}
       footer={
         <>
           <button className={`btn ${relevant ? 'success' : ''}`} onClick={() => toggleRelevant(scenario.id, ev.id)} aria-pressed={relevant}>
-            <Star size={16} fill={relevant ? 'currentColor' : 'none'} /> {relevant ? 'סומן כרלוונטי' : 'סימון כרלוונטי'}
+            <Star size={16} fill={relevant ? 'currentColor' : 'none'} /> {relevant ? L('סומן כרלוונטי', 'Marked relevant') : L('סימון כרלוונטי', 'Mark relevant')}
           </button>
           <button className="btn primary" onClick={onClose}>
-            סיום
+            {L('סיום', 'Done')}
           </button>
         </>
       }
@@ -303,38 +304,38 @@ function CaseFilePanel({ scenario, onGoTask }: { scenario: Scenario; onGoTask: (
   const { session } = useGame();
   const s = session(scenario.id);
   const resolved = scenario.tasks.filter((t) => s?.tasks[t.id] && s.tasks[t.id].status !== 'open').length;
-  const status = s?.submitted ? 'סגור' : resolved === scenario.tasks.length ? 'מוכן לדוח' : resolved > 0 ? 'בתהליך' : 'פתוח';
+  const status = s?.submitted ? L('סגור', 'Closed') : resolved === scenario.tasks.length ? L('מוכן לדוח', 'Ready for report') : resolved > 0 ? L('בתהליך', 'In progress') : L('פתוח', 'Open');
   return (
     <div className="panel">
       <div className="panel-title">
-        <Briefcase size={16} /> תיק החקירה
+        <Briefcase size={16} /> {L('תיק החקירה', 'Case file')}
       </div>
       <table className="meta-table" style={{ fontSize: '0.8rem' }}>
         <tbody>
           <tr>
-            <th scope="row">מס׳ תיק</th>
+            <th scope="row">{L('מס׳ תיק', 'Case no.')}</th>
             <td>{scenario.caseNumber}</td>
           </tr>
           <tr>
-            <th scope="row">כותרת</th>
+            <th scope="row">{L('כותרת', 'Title')}</th>
             <td>{scenario.title}</td>
           </tr>
           <tr>
-            <th scope="row">מיקום</th>
+            <th scope="row">{L('מיקום', 'Location')}</th>
             <td>{scenario.location}</td>
           </tr>
           <tr>
-            <th scope="row">רמת קושי</th>
+            <th scope="row">{L('רמת קושי', 'Difficulty')}</th>
             <td>{DIFFICULTY_LABEL[scenario.difficulty]}</td>
           </tr>
           <tr>
-            <th scope="row">סטטוס</th>
-            <td style={{ color: status === 'מוכן לדוח' ? 'var(--green)' : 'var(--cyan)' }}>{status}</td>
+            <th scope="row">{L('סטטוס', 'Status')}</th>
+            <td style={{ color: status === L('מוכן לדוח', 'Ready for report') ? 'var(--green)' : 'var(--cyan)' }}>{status}</td>
           </tr>
         </tbody>
       </table>
       <div className="panel-title" style={{ marginTop: 14 }}>
-        <Target size={16} /> יעדים
+        <Target size={16} /> {L('יעדים', 'Objectives')}
       </div>
       {scenario.objectives.map((o) => (
         <div className="objective" key={o}>
@@ -343,7 +344,7 @@ function CaseFilePanel({ scenario, onGoTask }: { scenario: Scenario; onGoTask: (
         </div>
       ))}
       <div className="panel-title" style={{ marginTop: 14 }}>
-        <ListOrdered size={16} /> משימות
+        <ListOrdered size={16} /> {L('משימות', 'Tasks')}
       </div>
       <div className="col" style={{ gap: 6 }}>
         {scenario.tasks.map((t) => {
@@ -354,7 +355,7 @@ function CaseFilePanel({ scenario, onGoTask }: { scenario: Scenario; onGoTask: (
               <span className="small" style={{ flex: 1 }}>
                 {t.title}
               </span>
-              <span className="dim small">{MODULES.find((m) => m.id === t.module)?.short}</span>
+              <span className="dim small">{MODULES().find((m) => m.id === t.module)?.short}</span>
             </button>
           );
         })}
@@ -367,7 +368,7 @@ export function Briefing({ scenario }: { scenario: Scenario }) {
   return (
     <div className="panel">
       <div className="panel-title">
-        <Briefcase size={16} /> תדריך: {scenario.location}
+        {L(<><Briefcase size={16} /> תדריך: {scenario.location}</>, <><Briefcase size={16} /> Briefing — {scenario.location}</>)}
       </div>
       {scenario.intro.map((p, i) => (
         <p key={i}>{p}</p>
@@ -408,10 +409,10 @@ function FreeBoard({ scenario }: { scenario: Scenario }) {
   return (
     <div className="panel">
       <div className="panel-title">
-        <Network size={16} /> לוח החקירה (הערות חופשיות)
+        <Network size={16} /> {L('לוח החקירה (הערות חופשיות)', 'Investigation board (free notes)')}
       </div>
       <p className="small muted">
-        בתיק הזה אין משימת היסק עם ניקוד. השתמשו בלוח כדי לחבר ראיות ולארגן את התאוריה שלכם. החיבורים נשמרים.
+        {L('בתיק הזה אין משימת היסק עם ניקוד. השתמשו בלוח כדי לחבר ראיות ולארגן את התאוריה שלכם. החיבורים נשמרים.', 'This case has no scored deduction task. Use the board to connect evidence and organise your theory. Your connections are saved.')}
       </p>
       <DeductionBoard nodes={nodes} links={links} onChange={(l) => updateSession(scenario.id, (s) => ({ ...s, boardLinks: l }))} />
     </div>
@@ -435,33 +436,33 @@ function ReportModule({ scenario, onGo }: { scenario: Scenario; onGo: (m: Module
     <div className="col" style={{ gap: 14 }}>
       <div className="panel">
         <div className="panel-title">
-          <ClipboardCheck size={16} /> דוח התיק הסופי: {scenario.caseNumber}
+          {L(<><ClipboardCheck size={16} /> דוח התיק הסופי: {scenario.caseNumber}</>, <><ClipboardCheck size={16} /> Final case report — {scenario.caseNumber}</>)}
         </div>
         {open.length > 0 ? (
           <div className="feedback hint">
             <AlertTriangle size={18} style={{ flex: 'none' }} />
             <span>
-              {open.length === 1 ? 'משימה אחת עדיין לא נפתרה' : `${open.length} משימות עדיין לא נפתרו`} ({open.map((t) => t.title).join(', ')}). משימה שלא נפתרה מקבלת 0 נקודות.{' '}
+              {L(<>{open.length === 1 ? 'משימה אחת עדיין לא נפתרה' : `${open.length} משימות עדיין לא נפתרו`} ({open.map((t) => t.title).join(', ')}). משימה שלא נפתרה מקבלת 0 נקודות.{' '}</>, <>{open.length} task{open.length > 1 ? 's are' : ' is'} still unresolved ({open.map((t) => t.title).join(', ')}). Unresolved tasks score 0 points.{' '}</>)}
               <button className="btn small" onClick={() => onGo(open[0].module)} style={{ marginInlineStart: 6 }}>
-                מעבר למשימה
+                {L('מעבר למשימה', 'Go to task')}
               </button>
             </span>
           </div>
         ) : (
           <div className="feedback ok">
-            <CheckCircle2 size={18} /> כל משימות החקירה נפתרו. בחרו את הראיות התומכות ואת המסקנה.
+            <CheckCircle2 size={18} /> {L('כל משימות החקירה נפתרו. בחרו את הראיות התומכות ואת המסקנה.', 'All investigation tasks are resolved. Select your supporting evidence and conclusion.')}
           </div>
         )}
       </div>
 
       <div className="panel">
         <div className="panel-title">
-          <Database size={16} /> 1 · ראיות תומכות
+          <Database size={16} /> {L('1 · ראיות תומכות', '1 · Supporting evidence')}
         </div>
-        <p className="small muted">ציינו את הראיות שתומכות במסקנה שלכם. ציון ראיות לא רלוונטיות עולה בנקודות.</p>
+        <p className="small muted">{L('ציינו את הראיות שתומכות במסקנה שלכם. ציון ראיות לא רלוונטיות עולה בנקודות.', 'Cite the evidence that supports your conclusion. Irrelevant citations cost points.')}</p>
         <ChoiceInput
           multi
-          options={scenario.evidence.map((e) => ({ id: e.id, label: e.title, detail: KIND_LABEL[e.kind] }))}
+          options={scenario.evidence.map((e) => ({ id: e.id, label: e.title, detail: KIND_LABEL()[e.kind] }))}
           value={cited}
           onChange={setCited}
         />
@@ -469,27 +470,27 @@ function ReportModule({ scenario, onGo }: { scenario: Scenario; onGo: (m: Module
 
       <div className="panel">
         <div className="panel-title">
-          <Lightbulb size={16} /> 2 · מסקנה
+          <Lightbulb size={16} /> {L('2 · מסקנה', '2 · Conclusion')}
         </div>
         <p className="task-prompt">{scenario.report.prompt}</p>
         <ChoiceInput multi={false} options={scenario.report.options} value={conclusion} onChange={setConclusion} />
         <div className="row" style={{ marginTop: 14 }}>
           <button className="btn primary" disabled={!conclusion.length || !cited.length} onClick={() => setConfirm(true)}>
-            <Send size={16} /> הגשת החקירה
+            <Send size={16} /> {L('הגשת החקירה', 'Submit investigation')}
           </button>
-          {(!conclusion.length || !cited.length) && <span className="small dim">בחרו מסקנה ולפחות ראיה אחת.</span>}
+          {(!conclusion.length || !cited.length) && <span className="small dim">{L('בחרו מסקנה ולפחות ראיה אחת.', 'Choose a conclusion and at least one piece of evidence.')}</span>}
         </div>
       </div>
 
       {confirm && (
         <ConfirmDialog
-          title="להגיש את הדוח?"
+          title={L("להגיש את הדוח?", "Submit your report?")}
           message={
             <p>
-              המסקנה שלכם ו{cited.length === 1 ? 'הראיה שציינתם' : `־${cited.length} הראיות שציינתם`} ייבדקו. לאחר מכן התיק ייסגר; אפשר לשחק בו שוב מרשימת המשימות.
+              {L(<>המסקנה שלכם ו{cited.length === 1 ? 'הראיה שציינתם' : `־${cited.length} הראיות שציינתם`} ייבדקו. לאחר מכן התיק ייסגר; אפשר לשחק בו שוב מרשימת המשימות.</>, <>Your conclusion and {cited.length} cited evidence item{cited.length === 1 ? '' : 's'} will be evaluated. The case will then be closed — you can replay it later from the mission list.</>)}
             </p>
           }
-          confirmLabel="הגשת הדוח"
+          confirmLabel={L("הגשת הדוח", "Submit report")}
           onCancel={() => setConfirm(false)}
           onConfirm={submit}
         />

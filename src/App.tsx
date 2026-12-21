@@ -62,10 +62,16 @@ function Router() {
   }
 }
 
+/** Remounts the screens when the language changes, so canvases and cached text are rebuilt in the new direction. */
+function LanguageScope() {
+  const { save } = useGame();
+  return <Router key={save.settings.language} />;
+}
+
 export default function App() {
   return (
     <GameProvider>
-      <Router />
+      <LanguageScope />
       <Toasts />
     </GameProvider>
   );

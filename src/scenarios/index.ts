@@ -1,13 +1,19 @@
 import type { Scenario } from '../game/types';
-import { tokyoPhoto } from './tokyo-photo';
-import { pragueRoute } from './prague-route';
-import { andesExpedition } from './andes-expedition';
-import { digitalIdentity } from './digital-identity';
-import { worldHeritage } from './world-heritage';
+import { L } from '../i18n';
+import * as he from './he';
+import * as en from './en';
 
-/** Registry of investigations. To add a case, create a scenario file and add it here. */
-export const SCENARIOS: Scenario[] = [tokyoPhoto, pragueRoute, andesExpedition, digitalIdentity, worldHeritage];
+const HE: Scenario[] = [he.tokyoPhoto, he.pragueRoute, he.andesExpedition, he.digitalIdentity, he.worldHeritage];
+const EN: Scenario[] = [en.tokyoPhoto, en.pragueRoute, en.andesExpedition, en.digitalIdentity, en.worldHeritage];
+
+/** Both language editions, for tests. They share ids, tasks and answers. */
+export const SCENARIO_EDITIONS = { he: HE, en: EN } as const;
+
+/** Registry of investigations in the active language. To add a case, write it in he/ and en/ and add it here. */
+export function scenarios(): Scenario[] {
+  return L(HE, EN);
+}
 
 export function getScenario(id: string): Scenario | undefined {
-  return SCENARIOS.find((s) => s.id === id);
+  return scenarios().find((s) => s.id === id);
 }

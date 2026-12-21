@@ -19,11 +19,12 @@ import {
   Map as MapIcon,
   Target,
   RotateCcw,
+  Languages,
 } from 'lucide-react';
 import { useGame } from '../game/GameContext';
 import type { Grade } from '../game/types';
 import { sound } from '../audio/sound';
-import { GRADE_LABEL } from '../i18n';
+import { L, GRADE_LABEL } from '../i18n';
 
 export function Logo({ size = 34, className = 'logo' }: { size?: number; className?: string }) {
   return (
@@ -77,7 +78,7 @@ export function Modal({
         <div className="modal-head">
           {icon}
           <h2>{title}</h2>
-          <button className="btn ghost icon-btn" onClick={onClose} aria-label="סגירה">
+          <button className="btn ghost icon-btn" onClick={onClose} aria-label={L("סגירה", "Close")}>
             <X size={20} />
           </button>
         </div>
@@ -111,7 +112,7 @@ export function ConfirmDialog({
       footer={
         <>
           <button className="btn ghost" onClick={onCancel}>
-            ביטול
+            {L('ביטול', 'Cancel')}
           </button>
           <button className={`btn ${danger ? 'danger' : 'primary'}`} onClick={onConfirm}>
             {confirmLabel}
@@ -198,4 +199,26 @@ const ACH_ICONS: Record<string, typeof Award> = {
 export function AchIcon({ name, size = 22 }: { name: string; size?: number }) {
   const I = ACH_ICONS[name] ?? Award;
   return <I size={size} />;
+}
+
+/** Hebrew/English switch. Each option is written in its own language so it can be found in either. */
+export function LanguageToggle({ className = '' }: { className?: string }) {
+  const { save, updateSettings } = useGame();
+  const lang = save.settings.language;
+  const pick = (l: 'he' | 'en') => () => {
+    if (l === lang) return;
+    sound.play('click');
+    updateSettings({ language: l });
+  };
+  return (
+    <div className={`lang-switch ${className}`} role="group" aria-label={L('שפה', 'Language')}>
+      <Languages size={16} aria-hidden="true" />
+      <button type="button" className="btn small ghost" lang="he" aria-pressed={lang === 'he'} onClick={pick('he')}>
+        עברית
+      </button>
+      <button type="button" className="btn small ghost" lang="en" aria-pressed={lang === 'en'} onClick={pick('en')}>
+        English
+      </button>
+    </div>
+  );
 }

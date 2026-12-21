@@ -25,17 +25,18 @@ import { DeductionBoard } from './DeductionBoard';
 import { artUrl } from '../evidence/art';
 import { ConfirmDialog, Modal } from '../components/ui';
 import { sound } from '../audio/sound';
+import { L } from '../i18n';
 
 const EMPTY: TaskState = { status: 'open', wrong: 0, hints: 0, earned: 0 };
 
-const SCORE_LABEL: Record<Task['score'], string> = {
-  identification: 'זיהוי',
-  geo: 'גאוגרפיה',
-  evidence: 'ניתוח ראיות',
-  timeline: 'ציר זמן',
-  reasoning: 'היסק',
-  conclusion: 'מסקנה',
-};
+const SCORE_LABEL = (): Record<Task['score'], string> => ({
+  identification: L('זיהוי', 'Identification'),
+  geo: L('גאוגרפיה', 'Geography'),
+  evidence: L('ניתוח ראיות', 'Evidence analysis'),
+  timeline: L('ציר זמן', 'Timeline'),
+  reasoning: L('היסק', 'Reasoning'),
+  conclusion: L('מסקנה', 'Conclusion'),
+});
 
 function initialDraft(task: Task, state: TaskState): unknown {
   if (state.answer !== undefined) return state.answer;
@@ -117,20 +118,20 @@ export function TaskCard({ task, state = EMPTY, onCheck, onHint, onReveal, onOpe
         ) : state.status === 'revealed' ? (
           <Eye size={20} color="var(--amber)" />
         ) : (
-          <span className="badge cyan mono">{index !== undefined ? `#${index + 1}` : 'משימה'}</span>
+          <span className="badge cyan mono">{index !== undefined ? `#${index + 1}` : L('משימה', 'TASK')}</span>
         )}
         <h3 id={`task-title-${task.id}`}>{task.title}</h3>
         <span className="spacer" />
-        <span className="badge">{SCORE_LABEL[task.score]}</span>
+        <span className="badge">{SCORE_LABEL()[task.score]}</span>
         <span className={`badge mono ${state.status === 'solved' ? 'green' : state.status === 'revealed' ? 'amber' : ''}`}>
-          {state.status === 'solved' ? `+${state.earned}` : state.status === 'revealed' ? '0' : taskPoints(task)} נק׳
+          {L(<>{state.status === 'solved' ? `+${state.earned}` : state.status === 'revealed' ? '0' : taskPoints(task)} נק׳</>, <>{state.status === 'solved' ? `+${state.earned}` : state.status === 'revealed' ? '0' : taskPoints(task)} pts</>)}
         </span>
       </div>
       <div className="task-body">
         <p className="task-prompt">{task.prompt}</p>
         {task.evidenceRefs && onOpenEvidence && (
           <div className="row small" style={{ marginBottom: 12 }}>
-            <span className="dim">ראיות רלוונטיות:</span>
+            <span className="dim">{L('ראיות רלוונטיות:', 'Relevant evidence:')}</span>
             {task.evidenceRefs.map((id) => (
               <button key={id} className="btn small ghost" onClick={() => onOpenEvidence(id)}>
                 <FileText size={14} /> {evidenceTitle?.(id) ?? id}
@@ -143,7 +144,7 @@ export function TaskCard({ task, state = EMPTY, onCheck, onHint, onReveal, onOpe
           <div className="feedback hint" key={i}>
             <Lightbulb size={18} style={{ flex: 'none' }} />
             <span>
-              <b>רמז {i + 1}:</b> {h}
+              {L(<><b>רמז {i + 1}:</b> {h}</>, <><b>Hint {i + 1}:</b> {h}</>)}
             </span>
           </div>
         ))}
@@ -157,7 +158,7 @@ export function TaskCard({ task, state = EMPTY, onCheck, onHint, onReveal, onOpe
           <div className={`feedback ${state.status === 'solved' ? 'ok' : 'info'}`} role="status">
             {state.status === 'solved' ? <CheckCircle2 size={18} style={{ flex: 'none' }} /> : <Eye size={18} style={{ flex: 'none' }} />}
             <span>
-              <b>{state.status === 'solved' ? 'נפתר. ' : 'התשובה נחשפה. '}</b>
+              <b>{state.status === 'solved' ? L('נפתר. ', 'Solved. ') : L('התשובה נחשפה. ', 'Answer revealed. ')}</b>
               {task.explanation}
             </span>
           </div>
@@ -166,7 +167,7 @@ export function TaskCard({ task, state = EMPTY, onCheck, onHint, onReveal, onOpe
       {!done && (
         <div className="task-foot">
           <button className="btn primary" onClick={check} disabled={!isAnswerReady(task, draft)}>
-            <Send size={16} /> בדיקת התשובה
+            <Send size={16} /> {L('בדיקת התשובה', 'Check answer')}
           </button>
           <button
             className="btn"
@@ -174,24 +175,24 @@ export function TaskCard({ task, state = EMPTY, onCheck, onHint, onReveal, onOpe
               onHint();
             }}
             disabled={!canHint}
-            title={`כל רמז עולה ${HINT_PENALTY} נקודות`}
+            title={L(`כל רמז עולה ${HINT_PENALTY} נקודות`, `Each hint costs ${HINT_PENALTY} points`)}
           >
-            <Lightbulb size={16} /> רמז {canHint ? `(−${HINT_PENALTY})` : ''}
+            {L(<><Lightbulb size={16} /> רמז {canHint ? `(−${HINT_PENALTY})` : ''}</>, <><Lightbulb size={16} /> Hint {canHint ? `(−${HINT_PENALTY})` : ''}</>)}
           </button>
           <span className="spacer" />
-          {state.wrong > 0 && <span className="small dim">ניסיונות שגויים: {state.wrong}</span>}
+          {L(<>{state.wrong > 0 && <span className="small dim">ניסיונות שגויים: {state.wrong}</span>}</>, <>{state.wrong > 0 && <span className="small dim">Attempts: {state.wrong} wrong</span>}</>)}
           {canReveal && (
             <button className="btn ghost" onClick={() => setConfirmReveal(true)}>
-              <Eye size={16} /> חשיפת התשובה
+              <Eye size={16} /> {L('חשיפת התשובה', 'Reveal answer')}
             </button>
           )}
         </div>
       )}
       {confirmReveal && (
         <ConfirmDialog
-          title="לחשוף את התשובה?"
-          message={<p>תראו את הפתרון ואת ההסבר, אבל המשימה הזאת תקבל 0 נקודות.</p>}
-          confirmLabel="חשיפה"
+          title={L("לחשוף את התשובה?", "Reveal the answer?")}
+          message={<p>{L('תראו את הפתרון ואת ההסבר, אבל המשימה הזאת תקבל 0 נקודות.', 'You will see the solution and the explanation, but this task will score 0 points.')}</p>}
+          confirmLabel={L("חשיפה", "Reveal")}
           onCancel={() => setConfirmReveal(false)}
           onConfirm={() => {
             setConfirmReveal(false);
@@ -244,16 +245,16 @@ function TaskInput({ task, draft, setDraft, disabled, solved }: { task: Task; dr
             <MapPin size={14} color="var(--cyan)" />
             <span className="muted">
               {solved
-                ? 'המדינות הנכונות מסומנות בירוק.'
+                ? L('המדינות הנכונות מסומנות בירוק.', 'Correct countries are highlighted in green.')
                 : single
                   ? sel.length
-                    ? 'נבחרה מדינה. הקישו עליה שוב כדי לבטל, או הקישו על מדינה אחרת.'
-                    : 'הקישו על מדינה כדי לבחור בה. גררו כדי להזיז; צבטו, גללו או השתמשו בכפתורים כדי לשנות את הגודל.'
-                  : `נבחרו ${sel.length} מתוך ${task.correct.length} מדינות. הקישו שוב על מדינה שנבחרה כדי להסיר אותה.`}
+                    ? L('נבחרה מדינה. הקישו עליה שוב כדי לבטל, או הקישו על מדינה אחרת.', 'Country selected. Tap it again to clear, or tap another country.')
+                    : L('הקישו על מדינה כדי לבחור בה. גררו כדי להזיז; צבטו, גללו או השתמשו בכפתורים כדי לשנות את הגודל.', 'Tap a country to select it. Drag to pan; pinch, scroll or use the buttons to zoom.')
+                  : L(`נבחרו ${sel.length} מתוך ${task.correct.length} מדינות. הקישו שוב על מדינה שנבחרה כדי להסיר אותה.`, `${sel.length} of ${task.correct.length} countries selected. Tap a selected country again to remove it.`)}
             </span>
             {!solved && sel.length > 0 && (
               <button className="btn small ghost" onClick={() => setDraft([])}>
-                <Undo2 size={14} /> ניקוי
+                <Undo2 size={14} /> {L('ניקוי', 'Clear')}
               </button>
             )}
           </div>
@@ -269,7 +270,7 @@ function TaskInput({ task, draft, setDraft, disabled, solved }: { task: Task; dr
             pin={draft as LatLon | null}
             disabled={disabled}
             showNames={false}
-            markers={solved ? [{ id: 'target', ...task.target, label: 'היעד', tone: 'green' }] : []}
+            markers={solved ? [{ id: 'target', ...task.target, label: L('היעד', 'Target'), tone: 'green' }] : []}
             onPin={(p) => {
               sound.play('click');
               setDraft(p);
@@ -277,7 +278,7 @@ function TaskInput({ task, draft, setDraft, disabled, solved }: { task: Task; dr
           />
           <div className="row small muted" style={{ marginTop: 8 }}>
             <MapPin size={14} color="var(--red)" />
-            {solved ? 'הסמן הירוק מראה את המיקום המדויק.' : 'הקישו או לחצו על המפה כדי לנעוץ את הסיכה. הגדילו לדיוק; אפשר להזיז את הסיכה בהקשה נוספת.'}
+            {solved ? L('הסמן הירוק מראה את המיקום המדויק.', 'The green marker shows the exact location.') : L('הקישו או לחצו על המפה כדי לנעוץ את הסיכה. הגדילו לדיוק; אפשר להזיז את הסיכה בהקשה נוספת.', 'Tap or click the map to drop the pin. Zoom in for precision — the pin can be moved by tapping again.')}
           </div>
           {!disabled && <CoordinateEntry onPlace={(p) => setDraft(p)} />}
         </div>
@@ -289,15 +290,15 @@ function TaskInput({ task, draft, setDraft, disabled, solved }: { task: Task; dr
         <div>
           <DeductionBoard nodes={task.nodes} links={links} onChange={(l) => setDraft(l)} locked={disabled} good={solved} />
           {!disabled && <LinkForm nodes={task.nodes} links={links} onChange={(l) => setDraft(l)} />}
-          <div className="board-links" aria-label="חיבורים">
-            {links.length === 0 && <span className="small dim">עדיין אין חיבורים.</span>}
+          <div className="board-links" aria-label={L("חיבורים", "Connections")}>
+            {links.length === 0 && <span className="small dim">{L('עדיין אין חיבורים.', 'No connections yet.')}</span>}
             {links.map((l) => (
               <span className="link-chip" key={l.join('|')}>
                 <span>
                   {label(l[0])} ↔ {label(l[1])}
                 </span>
                 {!disabled && (
-                  <button aria-label="הסרת החיבור" onClick={() => setDraft(links.filter((x) => x !== l))}>
+                  <button aria-label={L("הסרת החיבור", "Remove connection")} onClick={() => setDraft(links.filter((x) => x !== l))}>
                     <X size={14} />
                   </button>
                 )}
@@ -333,7 +334,7 @@ function TaskInput({ task, draft, setDraft, disabled, solved }: { task: Task; dr
               </button>
             );
           })}
-          {!disabled && <div className="small dim">הקישו על תאוריה כדי לפסול אותה. הקישו שוב כדי להחזיר אותה.</div>}
+          {!disabled && <div className="small dim">{L('הקישו על תאוריה כדי לפסול אותה. הקישו שוב כדי להחזיר אותה.', 'Tap a theory to eliminate it. Tap again to restore it.')}</div>}
         </div>
       );
     }
@@ -359,11 +360,11 @@ function CoordinateEntry({ onPlace }: { onPlace: (p: LatLon) => void }) {
         }
       }}
     >
-      <span className="dim">או הזינו קואורדינטות (עשרוניות; דרום ומערב שליליים):</span>
-      <input className="input" style={{ width: 120 }} inputMode="decimal" dir="ltr" placeholder="קו רוחב" aria-label="קו רוחב" value={lat} onChange={(e) => setLat(e.target.value)} />
-      <input className="input" style={{ width: 120 }} inputMode="decimal" dir="ltr" placeholder="קו אורך" aria-label="קו אורך" value={lon} onChange={(e) => setLon(e.target.value)} />
+      <span className="dim">{L('או הזינו קואורדינטות (עשרוניות; דרום ומערב שליליים):', 'Or enter coordinates (decimal, S and W negative):')}</span>
+      <input className="input" style={{ width: 120 }} inputMode="decimal" dir="ltr" placeholder={L('קו רוחב', 'Latitude')} aria-label={L('קו רוחב', 'Latitude')} value={lat} onChange={(e) => setLat(e.target.value)} />
+      <input className="input" style={{ width: 120 }} inputMode="decimal" dir="ltr" placeholder={L('קו אורך', 'Longitude')} aria-label={L('קו אורך', 'Longitude')} value={lon} onChange={(e) => setLon(e.target.value)} />
       <button className="btn small" type="submit" disabled={!valid}>
-        <MapPin size={14} /> נעיצת סיכה
+        <MapPin size={14} /> {L('נעיצת סיכה', 'Place pin')}
       </button>
     </form>
   );
@@ -389,17 +390,17 @@ function LinkForm({ nodes, links, onChange }: { nodes: { id: string; label: stri
         }
       }}
     >
-      <span className="dim">או חברו מתוך רשימה:</span>
-      <select className="select" style={{ width: 'auto', flex: '1 1 160px' }} value={a} onChange={(e) => setA(e.target.value)} aria-label="כרטיס ראשון">
-        <option value="">כרטיס ראשון…</option>
+      <span className="dim">{L('או חברו מתוך רשימה:', 'Or connect from a list:')}</span>
+      <select className="select" style={{ width: 'auto', flex: '1 1 160px' }} value={a} onChange={(e) => setA(e.target.value)} aria-label={L("כרטיס ראשון", "First card")}>
+        <option value="">{L('כרטיס ראשון…', 'First card…')}</option>
         {nodes.map((n) => (
           <option key={n.id} value={n.id}>
             {n.label}
           </option>
         ))}
       </select>
-      <select className="select" style={{ width: 'auto', flex: '1 1 160px' }} value={b} onChange={(e) => setB(e.target.value)} aria-label="כרטיס שני">
-        <option value="">כרטיס שני…</option>
+      <select className="select" style={{ width: 'auto', flex: '1 1 160px' }} value={b} onChange={(e) => setB(e.target.value)} aria-label={L("כרטיס שני", "Second card")}>
+        <option value="">{L('כרטיס שני…', 'Second card…')}</option>
         {nodes
           .filter((n) => n.id !== a)
           .map((n) => (
@@ -409,7 +410,7 @@ function LinkForm({ nodes, links, onChange }: { nodes: { id: string; label: stri
           ))}
       </select>
       <button className="btn small" type="submit" disabled={!a || !b || a === b || exists}>
-        חיבור
+        {L('חיבור', 'Connect')}
       </button>
     </form>
   );
@@ -454,7 +455,7 @@ export function ChoiceInput({
           </button>
         );
       })}
-      {multi && !disabled && <div className="small dim">בחרו את כל התשובות הנכונות.</div>}
+      {multi && !disabled && <div className="small dim">{L('בחרו את כל התשובות הנכונות.', 'Select all that apply.')}</div>}
     </div>
   );
 }
@@ -486,7 +487,7 @@ function FlagInput({ task, value, onChange, disabled }: { task: Extract<Task, { 
           </button>
         );
       })}
-      {!disabled && <div className="small dim">הקישו על שורה כדי לסמן אותה כחשודה. הקישו שוב כדי לבטל את הסימון.</div>}
+      {!disabled && <div className="small dim">{L('הקישו על שורה כדי לסמן אותה כחשודה. הקישו שוב כדי לבטל את הסימון.', 'Tap a row to flag it as suspicious. Tap again to un-flag.')}</div>}
     </div>
   );
 }
@@ -518,10 +519,10 @@ function MatchInput({
             className={`select ${disabled ? 'ok' : ''}`}
             value={value[l.id] ?? ''}
             disabled={disabled}
-            aria-label={`התאמה עבור ${l.label}`}
+            aria-label={L(`התאמה עבור ${l.label}`, `Match for ${l.label}`)}
             onChange={(e) => onChange({ ...value, [l.id]: e.target.value })}
           >
-            <option value="">בחירה…</option>
+            <option value="">{L('בחירה…', 'Choose…')}</option>
             {right.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.label}
@@ -531,7 +532,7 @@ function MatchInput({
         </div>
       ))}
       {zoom && (
-        <Modal title="תצוגה מקדימה של התצלום" onClose={() => setZoom(null)} wide>
+        <Modal title={L("תצוגה מקדימה של התצלום", "Photo preview")} onClose={() => setZoom(null)} wide>
           <img src={artUrl(zoom)} alt="" style={{ width: '100%', borderRadius: 8 }} />
         </Modal>
       )}
@@ -616,7 +617,7 @@ function TimelineInput({
                 move(i, i + 1);
               }
             }}
-            aria-label={`מיקום ${i + 1}: ${it.label}`}
+            aria-label={L(`מיקום ${i + 1}: ${it.label}`, `Position ${i + 1}: ${it.label}`)}
           >
             {!disabled && (
               <span className="tl-handle" onPointerDown={(e) => onHandleDown(e, id)} onClick={(e) => e.stopPropagation()} aria-hidden="true">
@@ -632,7 +633,7 @@ function TimelineInput({
               <span className="tl-moves">
                 <button
                   className="btn"
-                  aria-label={`הזזת ${it.label} למעלה`}
+                  aria-label={L(`הזזת ${it.label} למעלה`, `Move ${it.label} up`)}
                   disabled={i === 0}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -643,7 +644,7 @@ function TimelineInput({
                 </button>
                 <button
                   className="btn"
-                  aria-label={`הזזת ${it.label} למטה`}
+                  aria-label={L(`הזזת ${it.label} למטה`, `Move ${it.label} down`)}
                   disabled={i === value.length - 1}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -658,7 +659,7 @@ function TimelineInput({
         );
       })}
       {!disabled && (
-        <div className="small dim">גררו את הידית, השתמשו בחצים, או הקישו על אירוע ואז על המיקום שאליו הוא צריך לעבור. מקלדת: Alt + ↑/↓.</div>
+        <div className="small dim">{L('גררו את הידית, השתמשו בחצים, או הקישו על אירוע ואז על המיקום שאליו הוא צריך לעבור. מקלדת: Alt + ↑/↓.', 'Drag the handle, use the arrows, or tap an event and then tap the position it should move to. Keyboard: Alt + ↑/↓.')}</div>
       )}
     </div>
   );

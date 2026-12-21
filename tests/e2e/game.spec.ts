@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { SCENARIOS } from '../../src/scenarios';
+import { SCENARIO_EDITIONS } from '../../src/scenarios';
+
+const SCENARIOS = SCENARIO_EDITIONS.he;
 import { maxScore } from '../../src/scoring/score';
-import { newPlayer, noHorizontalOverflow, openModule, playCase, solveTask } from './helpers';
+import { newPlayer, noHorizontalOverflow, openModule, playCase, setTestLang, solveTask } from './helpers';
+
+test.beforeEach(() => setTestLang('he'));
 
 test.describe('navigation', () => {
   test('title screen buttons all lead somewhere @layout', async ({ page }) => {

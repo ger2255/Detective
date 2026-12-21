@@ -3,6 +3,7 @@ import type Phaser from 'phaser';
 import { ZoomIn, ZoomOut, Maximize2, ScanSearch, CheckCircle2, Lock } from 'lucide-react';
 import type { Hotspot } from '../game/types';
 import { artUrl, ART_SIZE } from './art';
+import { L, isRtl } from '../i18n';
 
 const SCALE = 2; // texture is rendered at 2x the art size for crisp zooming
 const TEX_W = ART_SIZE.w * SCALE;
@@ -165,7 +166,7 @@ export function PhotoInspector({
             const t = this.add
               .text(h.x * SCALE, (h.y - h.r) * SCALE - 14, h.label, {
                 fontFamily: 'system-ui, sans-serif',
-                rtl: true,
+                rtl: isRtl(),
                 fontSize: '26px',
                 color: '#e7fff5',
                 backgroundColor: 'rgba(6,40,30,0.85)',
@@ -205,31 +206,31 @@ export function PhotoInspector({
 
   return (
     <div>
-      <div className="inspector" ref={host} aria-label="בוחן התמונות. גררו כדי להזיז, גללו או צבטו כדי להגדיל." role="img">
+      <div className="inspector" ref={host} aria-label={L("בוחן התמונות. גררו כדי להזיז, גללו או צבטו כדי להגדיל.", "Photo inspector. Drag to pan, scroll or pinch to zoom.")} role="img">
         {!ready && <img src={artUrl(art)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />}
         <div className="scanline" />
       </div>
       <div className="inspector-tools">
-        <button className="btn small" onClick={() => api.current?.zoom(1.4)} aria-label="הגדלה">
-          <ZoomIn size={16} /> הגדלה
+        <button className="btn small" onClick={() => api.current?.zoom(1.4)} aria-label={L("הגדלה", "Zoom in")}>
+          <ZoomIn size={16} /> {L('הגדלה', 'Zoom')}
         </button>
-        <button className="btn small" onClick={() => api.current?.zoom(1 / 1.4)} aria-label="הקטנה">
+        <button className="btn small" onClick={() => api.current?.zoom(1 / 1.4)} aria-label={L("הקטנה", "Zoom out")}>
           <ZoomOut size={16} />
         </button>
-        <button className="btn small" onClick={() => api.current?.reset()} aria-label="התאמה לתצוגה">
+        <button className="btn small" onClick={() => api.current?.reset()} aria-label={L("התאמה לתצוגה", "Fit to view")}>
           <Maximize2 size={16} />
         </button>
         <span className="spacer" />
         {total > 0 && (
           <span className={`badge ${zoomed ? 'cyan' : ''}`}>
-            <ScanSearch size={14} /> {zoomed ? 'הסורק פעיל: רחפו מעל פרטים או הקישו עליהם' : 'הגדילו את התמונה כדי להפעיל את הסורק'}
+            <ScanSearch size={14} /> {zoomed ? L('הסורק פעיל: רחפו מעל פרטים או הקישו עליהם', 'Scanner active — hover or tap details') : L('הגדילו את התמונה כדי להפעיל את הסורק', 'Zoom in to activate the scanner')}
           </span>
         )}
       </div>
       {total > 0 && (
         <div className="clue-list">
           <div className="small dim">
-            פרטים שהתגלו: {got.length} / {total}
+            {L(<>פרטים שהתגלו: {got.length} / {total}</>, <>Details discovered: {got.length} / {total}</>)}
           </div>
           {hotspots.map((h) =>
             found.includes(h.id) ? (
@@ -243,7 +244,7 @@ export function PhotoInspector({
             ) : (
               <div className="clue locked" key={h.id}>
                 <Lock size={16} style={{ flex: 'none', marginTop: 3 }} />
-                <div className="small">פרט שעוד לא התגלה</div>
+                <div className="small">{L('פרט שעוד לא התגלה', 'Undiscovered detail')}</div>
               </div>
             ),
           )}

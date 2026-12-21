@@ -6,7 +6,13 @@ A single-player browser investigation game: digital forensics, OSINT, world expl
 
 It doesn't need a paid API or an account.
 
-The game's interface and all case content are in **Hebrew** with a right-to-left layout. Technical evidence (EXIF fields, email headers, coordinates) keeps its original form. All case data is fictional and bundled with the game.
+The game is bilingual: **Hebrew** (the default, right-to-left) and **English** (left-to-right). Switch with the עברית / English toggle on the title screen or in Settings; the choice is saved with your progress, and an open case carries over between languages. Technical evidence (EXIF fields, email headers, coordinates) keeps its original form in both. All case data is fictional and bundled with the game.
+
+### Adding or editing text
+
+- Interface strings are written inline as `L('עברית', 'English')` (from `src/i18n.ts`), which returns the string for the active language.
+- Each case exists in two editions, `src/scenarios/he/` and `src/scenarios/en/`, with identical ids, tasks and answers. The World Explorer data is split the same way under `src/scenarios/explorer/`.
+- A unit test checks that the two editions have the same structure and answers, so a change to one edition must be mirrored in the other.
 
 ## Features
 

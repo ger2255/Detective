@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { earnedFor, evidenceSelectionScore, gradeFor, timeBonus, BASE_POINTS, computeBreakdown, maxScore } from '../../src/scoring/score';
-import { SCENARIOS } from '../../src/scenarios';
+import { scenarios } from '../../src/scenarios';
 import type { Task, CaseSession } from '../../src/game/types';
 import { newlyUnlocked } from '../../src/scoring/achievements';
 import { rankFor, leaderboard } from '../../src/scoring/rank';
 import { freshSave } from '../../src/storage/save';
 
-const tokyo = SCENARIOS[0];
+const tokyo = scenarios()[0];
 const idTask = tokyo.tasks.find((t) => t.score === 'identification') as Task;
 
 describe('task scoring', () => {
@@ -85,7 +85,7 @@ describe('achievements and rank', () => {
     const s = freshSave();
     s.player = { name: 'Test', createdAt: 0 };
     s.tutorialDone = true;
-    for (const sc of SCENARIOS) {
+    for (const sc of scenarios()) {
       const max = maxScore(sc);
       s.results[sc.id] = {
         scenarioId: sc.id,

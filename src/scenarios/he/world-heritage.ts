@@ -1,4 +1,4 @@
-import type { Scenario } from '../game/types';
+import type { Scenario } from '../../game/types';
 
 export const worldHeritage: Scenario = {
   id: 'world-heritage',

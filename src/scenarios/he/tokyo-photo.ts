@@ -1,4 +1,4 @@
-import type { Scenario } from '../game/types';
+import type { Scenario } from '../../game/types';
 
 // People, organisations and the tip are fictional. Geography and landmark facts are real.
 export const tokyoPhoto: Scenario = {

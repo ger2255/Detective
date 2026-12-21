@@ -1,4 +1,4 @@
-import type { Scenario } from '../game/types';
+import type { Scenario } from '../../game/types';
 
 // All names, organisations and domains are fictional (.example is a reserved test domain).
 const header = (id: string, key: string, value: string) => ({ id, key, value });
