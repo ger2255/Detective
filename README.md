@@ -114,3 +114,4 @@ The engine, workstation, scoring and saving pick up new cases automatically.
 - Country shapes: Natural Earth via [world-atlas](https://github.com/topojson/world-atlas) (public domain).
 - Icons: [Lucide](https://lucide.dev) (ISC).
 - Every illustration, story, person, organisation and document is original and fictional. Real places and historical facts are used for the geography.
+# Detective
